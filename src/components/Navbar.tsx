@@ -19,7 +19,6 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock scroll saat menu mobile terbuka + ESC untuk menutup
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
 
@@ -36,7 +35,6 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
-  // Tutup menu jika resize ke desktop
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth >= 768) setIsOpen(false);
@@ -45,7 +43,6 @@ export default function Navbar() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // GSAP animasi overlay & item menu
   useEffect(() => {
     if (isOpen && menuRef.current) {
       gsap.fromTo(
