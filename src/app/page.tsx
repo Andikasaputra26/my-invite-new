@@ -11,35 +11,16 @@ import ChatbotAI from "@/components/ChatbotAI";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-800">
-      {/* Navigation */}
+    <main className="min-h-screen bg-[#EFE8DD] text-[#303841]">
       <Navbar />
-
-      {/* Hero Section */}
       <HeroSection />
-
-      {/* Demo Section */}
       <DemoAppSection />
-
-      {/* Features Section */}
       <FeaturesSection />
-
-      {/* Order Section */}
-      <MakeOrder />
-
-      {/* Pricing Section */}
       <PricingSection />
-
-      {/* Promo Section */}
+      <MakeOrder />
       <PromoSection />
-
-      {/* Testimonial Section */}
       <TestimonialSection />
-
-      {/* Footer */}
       <Footer />
-
-      {/* Chatbot AI */}
       <ChatbotAI />
     </main>
   );

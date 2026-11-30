@@ -1,289 +1,253 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { FaTimes, FaExpand, FaMobileAlt } from "react-icons/fa";
-
-const demos = [
-  {
-    title: "Undangan Elegant",
-    image: "https://source.unsplash.com/400x600/?wedding,elegant",
-    link: "/invitation",
-    description: "Desain mewah dengan sentuhan klasik",
-  },
-  {
-    title: "Undangan Modern",
-    image: "https://source.unsplash.com/400x600/?wedding,modern",
-    link: "https://invite-marry.vercel.app/",
-    description: "Tampilan modern dan minimalis",
-  },
-  {
-    title: "Undangan Floral",
-    image: "https://inwedding.vercel.app/",
-    link: "https://inwedding.vercel.app/",
-    description: "Nuansa bunga yang romantis",
-  },
-  {
-    title: "Undangan Classic",
-    image: "https://source.unsplash.com/400x600/?wedding,classic",
-    link: "#",
-    description: "Gaya klasik yang timeless",
-  },
-];
+import { Eye, X, ExternalLink, Smartphone, Check } from "lucide-react";
+import { formatRupiah, TEMPLATES } from "@/lib/constants";
+import type { TemplateItem } from "@/lib/types";
 
 export default function DemoAppSection() {
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const router = useRouter();
-
-  const [showModal, setShowModal] = useState(false);
-  const [selectedDemo, setSelectedDemo] = useState<typeof demos[0] | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateItem | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".demo-card",
+        { opacity: 0, y: 36 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
 
-    if (sectionRef.current) {
-      const cards = sectionRef.current.querySelectorAll(".demo-card");
-      gsap.set(cards, { transformPerspective: 1000 });
-
-      ScrollTrigger.batch(cards, {
-        start: "top 85%",
-        onEnter: (batch) => {
-          gsap.fromTo(
-            batch,
-            { opacity: 0, y: 70, rotateY: -90 },
-            {
-              opacity: 1,
-              y: 0,
-              rotateY: 0,
-              duration: 1,
-              ease: "power3.out",
-              stagger: 0.2,
-            }
-          );
-        },
-      });
-    }
+    return () => ctx.revert();
   }, []);
 
-  // Prevent body scroll when modal is open
   useEffect(() => {
-    if (showModal) {
-      document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedTemplate(null);
+    };
+    if (selectedTemplate) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", onKey);
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [showModal]);
+  }, [selectedTemplate]);
 
-  const handleOpenModal = (demo: typeof demos[0]) => {
-    if (demo.link === "#") return;
-    setSelectedDemo(demo);
-    setShowModal(true);
+  const openPreview = (tpl: TemplateItem) => {
+    setSelectedTemplate(tpl);
     setIsLoading(true);
   };
 
-  const handleGoPage = () => {
-    setShowModal(false);
-    if (selectedDemo?.link) {
-      if (selectedDemo.link.startsWith("http")) {
-        window.open(selectedDemo.link, "_blank");
-      } else {
-        router.push(selectedDemo.link);
-      }
-    }
-  };
-
-  const handleCloseModal = () => {
-    setShowModal(false);
-    setSelectedDemo(null);
-    setIsLoading(true);
-  };
+  const previewUrl = selectedTemplate
+    ? `/invitation?theme=${selectedTemplate.themeKey}`
+    : "/invitation";
 
   return (
     <>
       <section
         ref={sectionRef}
-        id="demo"
-        className="relative z-10 bg-gradient-to-b from-pink-50 to-purple-50 py-24"
+        id="katalog"
+        className="relative z-10 bg-[#EFE8DD] py-20 sm:py-24"
       >
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <h2 className="mx-auto inline-block rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-6 py-2 text-sm font-semibold text-white shadow-md">
-            DEMO APLIKASI
-          </h2>
-          <p className="mt-4 text-lg font-medium text-gray-700">
-            Pilih salah satu contoh undangan digital berikut untuk melihat demo
-            langsung.
-          </p>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#303841]">
+              Katalog Template Pilihan
+            </span>
+            <h2 className="mt-4 font-editorial text-3xl font-bold text-[#303841] sm:text-5xl">
+              Tema Undangan Siap Pakai &amp; Kustomisasi
+            </h2>
+            <p className="mt-3 text-base text-[#303841]/75 sm:text-lg">
+              Lihat pratinjau interaktif langsung di layar ponsel atau langsung
+              klaim ke akun Anda untuk disesuaikan.
+            </p>
+          </div>
 
-          <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {demos.map((demo, i) => (
+          <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+            {TEMPLATES.map((tpl) => (
               <div
-                key={i}
-                className="demo-card group relative overflow-hidden rounded-2xl bg-white/90 shadow-lg transition hover:-translate-y-2 hover:shadow-2xl"
+                key={tpl.id}
+                className="demo-card group flex flex-col overflow-hidden rounded-3xl border border-[#303841]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#76ABAE]/50 hover:shadow-xl"
               >
-                <div className="relative h-96 w-full">
-                  <Image
-                    src={demo.image}
-                    alt={demo.title}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#303841]/10">
+                  <img
+                    src={tpl.previewImage}
+                    alt={tpl.name}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#303841]/85 via-[#303841]/20 to-transparent" />
+
+                  <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#EFE8DD]/95 px-3 py-1 text-xs font-semibold text-[#303841] backdrop-blur">
+                      {tpl.category}
+                    </span>
+                    {tpl.badge && (
+                      <span className="rounded-full bg-[#FF5722] px-3 py-1 text-xs font-semibold text-white shadow">
+                        {tpl.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="absolute bottom-3.5 left-4 right-4 text-[#EFE8DD]">
+                    <p className="text-xs font-medium text-[#76ABAE]">
+                      Paket {tpl.packageTier}
+                    </p>
+                    <h3 className="font-editorial text-2xl font-bold leading-snug text-white">
+                      {tpl.name}
+                    </h3>
+                  </div>
                 </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent opacity-70"></div>
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <p className="line-clamp-2 text-sm leading-relaxed text-[#303841]/75">
+                      {tpl.description}
+                    </p>
+                    <p className="mt-3 text-lg font-bold text-[#FF5722]">
+                      {formatRupiah(tpl.price)}
+                    </p>
+                  </div>
 
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-left text-white">
-                  <h3 className="text-xl font-semibold">{demo.title}</h3>
-                  <p className="text-sm text-white/80 mt-1">{demo.description}</p>
-                  <button
-                    onClick={() => handleOpenModal(demo)}
-                    className="mt-3 inline-block rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-md transition-transform duration-300 cursor-pointer hover:scale-105"
-                  >
-                    Lihat Demo
-                  </button>
+                  <div className="mt-5 grid grid-cols-2 gap-2.5">
+                    <button
+                      onClick={() => openPreview(tpl)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#303841]/20 bg-[#EFE8DD]/60 px-3 py-2.5 text-xs font-semibold text-[#303841] transition hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#76ABAE]" />
+                      <span>Preview</span>
+                    </button>
+                    <Link
+                      href={`/checkout?template=${tpl.slug}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5722] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#E64A19]"
+                    >
+                      <span>Pilih Tema</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
+
+          <div className="mt-12 text-center">
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-2 rounded-full border border-[#303841]/25 bg-white px-7 py-3 text-sm font-semibold text-[#303841] shadow-sm transition hover:border-[#76ABAE] hover:bg-[#76ABAE]/10"
+            >
+              <span>Lihat Detail Katalog Lengkap</span>
+              <ExternalLink className="h-4 w-4 text-[#FF5722]" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Premium Modal - Portal Style */}
-      {showModal && selectedDemo && (
-        <div 
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md animate-fadeIn overflow-y-auto"
-          onClick={handleCloseModal}
+      {/* Responsive Preview Modal */}
+      {selectedTemplate && (
+        <div
+          className="fixed inset-0 z-[9999] overflow-y-auto bg-[#303841]/85 p-2 backdrop-blur-md sm:p-6"
+          onClick={() => setSelectedTemplate(null)}
         >
-          <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
-            <div 
-              className="relative w-full max-w-7xl animate-slideUp"
+          <div className="flex min-h-full items-start justify-center py-2 sm:items-center sm:py-0">
+            <div
+              className="relative w-full max-w-5xl rounded-3xl border border-[#76ABAE]/30 bg-[#EFE8DD] p-4 shadow-2xl animate-slideUp sm:p-8"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
               <button
-                onClick={handleCloseModal}
-                className="fixed top-6 right-6 z-[10000] flex items-center justify-center w-12 h-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20 hover:rotate-90 transition-all duration-300"
+                onClick={() => setSelectedTemplate(null)}
+                aria-label="Tutup preview"
+                className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#303841] shadow transition hover:bg-[#FF5722] hover:text-white sm:right-4 sm:top-4 sm:h-10 sm:w-10"
               >
-                <FaTimes className="text-xl" />
+                <X className="h-5 w-5" />
               </button>
 
-              {/* Main Content */}
-              <div className="flex flex-col lg:flex-row gap-6 w-full">
-                {/* Left Side - Info Panel */}
-                <div className="lg:w-1/3 bg-gradient-to-br from-white/95 to-white/90 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between lg:sticky lg:top-8 lg:self-start">
+              <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
+                <div className="space-y-4 pr-10 lg:col-span-5 lg:space-y-5 lg:pr-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#76ABAE]/20 px-3 py-1 text-xs font-semibold text-[#303841]">
+                    <Smartphone className="h-3.5 w-3.5 text-[#FF5722]" />
+                    Live Mobile Preview
+                  </span>
+
                   <div>
-                    <div className="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-semibold mb-4">
-                      PREVIEW DEMO
-                    </div>
-                    
-                    <h3 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent mb-3">
-                      {selectedDemo.title}
+                    <h3 className="font-editorial text-3xl font-bold text-[#303841]">
+                      {selectedTemplate.name}
                     </h3>
-                    
-                    <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                      {selectedDemo.description}
+                    <p className="mt-1 text-sm font-semibold text-[#FF5722]">
+                      {selectedTemplate.category} • {formatRupiah(selectedTemplate.price)}
                     </p>
-
-                    {/* Features */}
-                    <div className="space-y-3 mb-6">
-                      <div className="flex items-center gap-3 text-sm text-gray-700">
-                        <div className="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600"></div>
-                        <span>Responsive Design</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-sm text-gray-700">
-                        <div className="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600"></div>
-                        <span>Animasi Smooth</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-sm text-gray-700">
-                        <div className="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600"></div>
-                        <span>Musik Latar</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-sm text-gray-700">
-                        <div className="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600"></div>
-                        <span>Galeri Foto</span>
-                      </div>
-                    </div>
-
-                    {/* Device Info */}
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-50 text-purple-600 text-xs font-medium">
-                      <FaMobileAlt />
-                      <span>Optimized for Mobile</span>
-                    </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="space-y-3 mt-8">
-                    <button
-                      onClick={handleGoPage}
-                      className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+                  <p className="text-sm leading-relaxed text-[#303841]/80">
+                    {selectedTemplate.description}
+                  </p>
+
+                  <ul className="space-y-2.5 text-sm text-[#303841]">
+                    {selectedTemplate.features.map((feat) => (
+                      <li key={feat} className="flex items-center gap-2.5">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#76ABAE] text-white">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-col gap-3 pt-2 sm:flex-row lg:flex-col">
+                    <Link
+                      href={`/checkout?template=${selectedTemplate.slug}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5722] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#E64A19]"
                     >
-                      <FaExpand className="text-sm" />
-                      <span>Buka Halaman Penuh</span>
-                    </button>
-                    
-                    <button
-                      onClick={handleCloseModal}
-                      className="w-full px-6 py-3 rounded-full border-2 border-gray-300 text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400 transition-all duration-300"
+                      <span>Gunakan &amp; Kustomisasi Tema Ini</span>
+                    </Link>
+                    <Link
+                      href={previewUrl}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#303841]/25 bg-white px-6 py-3 text-sm font-semibold text-[#303841] transition hover:bg-[#303841]/5"
                     >
-                      Tutup Preview
-                    </button>
+                      <ExternalLink className="h-4 w-4 text-[#76ABAE]" />
+                      <span>Buka Layar Penuh</span>
+                    </Link>
                   </div>
                 </div>
 
-                {/* Right Side - iPhone Mockup */}
-                <div className="lg:w-2/3 flex items-center justify-center py-8">
-                  <div className="relative">
-                    {/* iPhone Frame */}
-                    <div className="relative mx-auto" style={{ width: "375px", height: "812px" }}>
-                      {/* Outer Shadow */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-black rounded-[3rem] shadow-2xl"></div>
-                      
-                      {/* Screen Container */}
-                      <div className="absolute inset-3 bg-black rounded-[2.5rem] overflow-hidden">
-                        {/* Notch */}
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-7 bg-black rounded-b-3xl z-10 shadow-lg"></div>
-                        
-                        {/* Camera & Sensors */}
-                        <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
-                          <div className="w-2 h-2 rounded-full bg-gray-800"></div>
-                          <div className="w-12 h-2 rounded-full bg-gray-900"></div>
+                {/* Phone Mockup - Fluid Responsive */}
+                <div className="flex justify-center lg:col-span-7">
+                  <div className="relative h-[480px] w-full max-w-[280px] rounded-[2rem] border-[6px] border-[#303841] bg-[#303841] shadow-2xl sm:h-[620px] sm:max-w-[350px] sm:rounded-[2.5rem] sm:border-[10px]">
+                    <div className="relative h-full w-full overflow-hidden rounded-[1.55rem] bg-white sm:rounded-[1.85rem]">
+                      {isLoading && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#EFE8DD]">
+                          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#76ABAE]/30 border-t-[#FF5722]" />
+                          <p className="text-xs font-medium text-[#303841]/70">
+                            Memuat preview undangan...
+                          </p>
                         </div>
-
-                        {/* Loading Overlay */}
-                        {isLoading && (
-                          <div className="absolute inset-0 bg-white z-20 flex items-center justify-center">
-                            <div className="flex flex-col items-center gap-4">
-                              <div className="w-12 h-12 border-4 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
-                              <p className="text-sm text-gray-600 font-medium">Loading demo...</p>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* iFrame */}
-                        <iframe
-                          src={selectedDemo.link}
-                          title="Preview Demo"
-                          className="w-full h-full bg-white"
-                          onLoad={() => setIsLoading(false)}
-                        />
-                      </div>
-
-                      {/* Side Buttons */}
-                      <div className="absolute left-0 top-32 w-1 h-12 bg-gray-700 rounded-r-lg"></div>
-                      <div className="absolute left-0 top-48 w-1 h-16 bg-gray-700 rounded-r-lg"></div>
-                      <div className="absolute left-0 top-68 w-1 h-16 bg-gray-700 rounded-r-lg"></div>
-                      <div className="absolute right-0 top-48 w-1 h-24 bg-gray-700 rounded-l-lg"></div>
+                      )}
+                      <iframe
+                        src={previewUrl}
+                        title={`Preview ${selectedTemplate.name}`}
+                        className="h-full w-full border-0"
+                        onLoad={() => setIsLoading(false)}
+                      />
                     </div>
-
-                    {/* Glow Effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-indigo-500/20 rounded-[3rem] blur-3xl -z-10"></div>
                   </div>
                 </div>
               </div>
@@ -291,33 +255,6 @@ export default function DemoAppSection() {
           </div>
         </div>
       )}
-
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-out;
-        }
-        .animate-slideUp {
-          animation: slideUp 0.4s ease-out;
-        }
-      `}</style>
     </>
   );
 }

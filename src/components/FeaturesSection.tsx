@@ -8,157 +8,146 @@ import {
   Palette,
   User,
   Music,
-  Image,
+  Image as ImageIcon,
   MessageCircle,
   MapPin,
   Gift,
   Quote,
   Clock,
   BookOpen,
-  Send,
+  Share2,
 } from "lucide-react";
 
 const features = [
   {
     icon: Smartphone,
-    title: "Responsive Mobile Friendly",
-    desc: "Tampil dinamis di semua perangkat gadget (desktop / tablet / mobile phone).",
+    title: "100% Mobile Friendly",
+    desc: "Tata letak presisi dan nyaman dibuka di smartphone, tablet, maupun desktop.",
   },
   {
     icon: Palette,
-    title: "Elegant & Colorful Styles",
-    desc: "Tersedia beragam pilihan aneka template undangan digital yang menarik & kekinian.",
+    title: "4 Tema Kurasi Eksklusif",
+    desc: "Pilih tampilan Ivory Champagne, Obsidian Noir, Botanical Blush, atau Royal Gold.",
   },
   {
     icon: User,
-    title: "Custom Nama Tamu",
-    desc: "Sebarkan undanganmu lebih personal dengan nama tamu undangan (unlimited).",
+    title: "Generator Nama Tamu",
+    desc: "Buat tautan personal dengan parameter ?to=Nama+Tamu untuk tiap undangan.",
   },
   {
     icon: Music,
-    title: "Autoplay Backsound",
-    desc: "Tambahkan musik untuk memberi kesan romantis.",
+    title: "Musik Latar Pilihan",
+    desc: "Tersedia musik instrumen lembut dengan kontrol putar & jeda yang mudah.",
   },
   {
-    icon: Image,
-    title: "Galeri Foto & Video",
-    desc: "Bagikan momen bahagiamu dalam bentuk foto ataupun video.",
+    icon: ImageIcon,
+    title: "Galeri Momen & Lightbox",
+    desc: "Tampilkan foto prewedding terbaik lengkap dengan keterangan momen spesial.",
   },
   {
     icon: MessageCircle,
-    title: "RSVP & Ucapan",
-    desc: "Terima ucapan dan doa secara langsung dari tamu undangan.",
+    title: "RSVP & Buku Tamu",
+    desc: "Tamu dapat mengirim doa restu dan konfirmasi kehadiran secara langsung.",
   },
   {
     icon: MapPin,
-    title: "Navigasi Lokasi",
-    desc: "Berikan kemudahan kepada tamu anda untuk mencari lokasi.",
+    title: "Navigasi Google Maps",
+    desc: "Tautan arah lokasi Akad dan Resepsi sekali klik agar tamu tidak tersesat.",
   },
   {
     icon: Gift,
-    title: "Love Gift",
-    desc: "Kirimkan tanda kasih secara cashless dengan mudah.",
+    title: "Amplop Digital Cashless",
+    desc: "Sertakan nomor rekening bank atau e-wallet dengan tombol salin nomor instan.",
   },
   {
     icon: Quote,
-    title: "Kutipan Ayat Atau Quote",
-    desc: "Tambahkan kata mutiara ataupun kutipan ayat kitab suci.",
+    title: "Kutipan & Ayat Pilihan",
+    desc: "Tambahkan doa atau kutipan bermakna sebagai pembuka perjalanan cinta Anda.",
   },
   {
     icon: Clock,
-    title: "Countdown Wedding",
-    desc: "Berikan hitung mundur acara untuk mengingatkan tamu.",
+    title: "Countdown Real-Time",
+    desc: "Hitung mundur hari bahagia secara otomatis menuju tanggal acara.",
   },
   {
     icon: BookOpen,
-    title: "Story Love Timeline",
-    desc: "Bagikan kisah perjalanan cinta kalian hingga ke pelaminan.",
+    title: "Timeline Kisah Cinta",
+    desc: "Ceritakan perjalanan pertemuan pertama hingga menuju pelaminan.",
   },
   {
-    icon: Send,
-    title: "Sender Tools",
-    desc: "Kirimkan undangan digital jadi lebih mudah dan cepat.",
+    icon: Share2,
+    title: "Tautan Mandiri Tanpa Ribet",
+    desc: "Data kustomisasi Anda langsung terkemas di link unik siap kirim via WhatsApp.",
   },
 ];
 
 export default function FeaturesSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-
-    if (sectionRef.current) {
-      const cards = sectionRef.current.querySelectorAll(".feature-card");
-
-      // set perspective biar 3D nyata
-      gsap.set(cards, { transformPerspective: 1000 });
-
-      // kelompokkan per row (3 kolom → setiap row punya 3 card)
-      const rows: HTMLElement[][] = [];
-      cards.forEach((card, i) => {
-        const rowIndex = Math.floor(i / 3);
-        if (!rows[rowIndex]) rows[rowIndex] = [];
-        rows[rowIndex].push(card as HTMLElement);
-      });
-
-      // kasih animasi berbeda per row
-      rows.forEach((row, i) => {
-        let fromVars: gsap.TweenVars = { opacity: 0, y: 50, rotateY: -90 };
-        if (i % 3 === 1) {
-          fromVars = { opacity: 0, y: 50, rotateY: 90 }; // row kedua flip kanan
-        } else if (i % 3 === 2) {
-          fromVars = { opacity: 0, y: 80, rotateX: 90 }; // row ketiga flip bawah
-        }
-
-        gsap.fromTo(row, fromVars, {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".feature-card",
+        { opacity: 0, y: 28 },
+        {
           opacity: 1,
           y: 0,
-          rotateX: 0,
-          rotateY: 0,
-          duration: 1,
-          ease: "back.out(1.7)",
-          stagger: 0.2,
+          duration: 0.6,
+          stagger: 0.06,
+          ease: "power2.out",
           scrollTrigger: {
-            trigger: row[0],
-            start: "top 85%",
+            trigger: sectionRef.current,
+            start: "top 82%",
             once: true,
           },
-        });
-      });
-    }
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      id="features"
-      className="relative z-10 bg-gradient-to-b from-pink-50 to-purple-50 py-20"
+      id="fitur"
+      className="relative z-10 bg-white py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-6 text-center">
-        {/* Heading */}
-        <h2 className="inline-block rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-6 py-2 text-sm font-semibold text-white shadow-md">
-          KEUNGGULAN LAYANAN JASA KAMI
-        </h2>
-        <p className="mt-4 text-lg font-medium text-gray-700">
-          Temukan Fitur-Fitur Menarik Yang Akan Membuat Undangan Pernikahan Anda
-          Tampil Beda.
-        </p>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-block rounded-full border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#303841]">
+            Fitur Unggulan
+          </span>
+          <h2 className="mt-4 font-editorial text-3xl font-bold text-[#303841] sm:text-5xl">
+            Semua yang Anda Butuhkan dalam Satu Undangan
+          </h2>
+          <p className="mt-3 text-base text-[#303841]/75 sm:text-lg">
+            Dirancang agar calon pengantin bisa mengatur konten sendiri dengan
+            cepat, rapi, dan tanpa keahlian teknis.
+          </p>
+        </div>
 
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feat, i) => (
-            <div
-              key={i}
-              className="feature-card group rounded-xl bg-white/90 p-6 text-center shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-xl"
-            >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-pink-100 to-purple-100 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <feat.icon className="h-7 w-7 text-pink-600" />
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {features.map((feat) => {
+            const Icon = feat.icon;
+            return (
+              <div
+                key={feat.title}
+                className="feature-card group rounded-2xl border border-[#303841]/10 bg-[#EFE8DD]/55 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#76ABAE] hover:bg-white hover:shadow-lg"
+              >
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#76ABAE]/20 text-[#303841] transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#FF5722] group-hover:text-white">
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="text-base font-bold text-[#303841]">
+                  {feat.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#303841]/75">
+                  {feat.desc}
+                </p>
               </div>
-              <h3 className="mb-2 text-lg font-semibold text-gray-800">
-                {feat.title}
-              </h3>
-              <p className="text-sm text-gray-600">{feat.desc}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

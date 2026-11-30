@@ -7,7 +7,74 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
-  timestamp: Date;
+  timeText: string;
+}
+
+const knowledgeBase = [
+  {
+    keywords: ["paket", "harga", "biaya", "price", "pricing"],
+    response: `Kami menyediakan 3 paket undangan digital:
+
+1. Basic — Rp 150.000
+- Editor kustomisasi mandiri & tautan tamu (?to=Nama)
+- Detail Akad & Resepsi + countdown + Google Maps
+- Galeri foto & buku tamu RSVP
+
+2. Standard — Rp 250.000 (Populer)
+- Semua fitur Basic
+- Timeline kisah cinta (Love Story)
+- Musik latar & pengelola daftar tamu WhatsApp
+
+3. Premium — Rp 350.000
+- Semua fitur Standard
+- Amplop digital (rekening bank & e-wallet)
+- 4 tema premium siap pakai & dukungan prioritas`,
+  },
+  {
+    keywords: ["fitur", "feature", "apa saja", "include", "termasuk"],
+    response: `Fitur utama Undangan Digital kami:
+- 4 tema kurasi elegan (Ivory Champagne, Obsidian Noir, Botanical Blush, Royal Gold)
+- Editor mandiri di halaman "Undangan Saya"
+- Generator tautan tamu personal (?to=Nama+Tamu)
+- Musik latar, galeri foto, story timeline, amplop digital, & RSVP tamu
+- Tautan publik mandiri (/u/...) yang langsung bisa dibuka siapa saja.`,
+  },
+  {
+    keywords: ["pesan", "order", "beli", "cara", "bagaimana", "edit", "kustomisasi"],
+    response: `Cara membuat & membagikan undangan:
+1. Buka Katalog Tema (/templates) lalu pilih tema favorit Anda.
+2. Lakukan klaim tema di halaman Checkout atau tombol Buat Undangan.
+3. Buka menu "Undangan Saya" untuk mengedit nama mempelai, orang tua, tanggal, lokasi, musik, & amplop digital.
+4. Salin tautan publik (/u/...) atau buat link khusus tamu (?to=Nama+Tamu) dan kirim via WhatsApp!`,
+  },
+  {
+    keywords: ["kontak", "hubungi", "whatsapp", "wa", "telp"],
+    response: `Hubungi tim kami via:
+- WhatsApp: +62 812-3456-7890
+- Email: halo@undangandigital.id
+Jam layanan: Senin - Minggu (09.00 - 21.00 WIB).`,
+  },
+];
+
+function findBestResponse(userInput: string): string {
+  const input = userInput.toLowerCase();
+  for (const item of knowledgeBase) {
+    if (item.keywords.some((kw) => input.includes(kw))) {
+      return item.response;
+    }
+  }
+  return `Terima kasih telah menghubungi kami! Anda bisa menanyakan seputar:
+- Paket & harga (Basic, Standard, Premium)
+- Fitur & kustomisasi di Undangan Saya
+- Cara membagikan link undangan (?to=Nama+Tamu)
+- Kontak WhatsApp: +62 812-3456-7890`;
+}
+
+function nowTimeText(): string {
+  return new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export default function ChatbotAI() {
@@ -16,8 +83,9 @@ export default function ChatbotAI() {
     {
       id: "welcome",
       role: "assistant",
-      content: "Halo! 👋 Saya asisten AI untuk undangan digital. Ada yang bisa saya bantu? Anda bisa bertanya tentang paket, fitur, atau cara pemesanan.",
-      timestamp: new Date(),
+      content:
+        "Halo! Saya asisten Undangan Digital. Ada yang ingin Anda tanyakan tentang tema, paket, atau cara kustomisasi undangan?",
+      timeText: "Online",
     },
   ]);
   const [inputMessage, setInputMessage] = useState("");
@@ -25,13 +93,9 @@ export default function ChatbotAI() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading]);
 
   useEffect(() => {
     if (isOpen) {
@@ -39,317 +103,117 @@ export default function ChatbotAI() {
     }
   }, [isOpen]);
 
-  // Knowledge base untuk FAQ
-  const knowledgeBase = {
-    paket: {
-      keywords: ["paket", "harga", "biaya", "price", "pricing"],
-      response: `Kami menyediakan 3 paket undangan digital:
+  const sendMessage = async (textOverride?: string) => {
+    const content = (textOverride ?? inputMessage).trim();
+    if (!content || isLoading) return;
 
-📦 **Basic - Rp 150.000**
-- Template premium
-- Responsive design
-- Musik latar
-- Galeri foto (max 10)
-- Maps lokasi
-
-📦 **Standard - Rp 250.000**
-- Semua fitur Basic
-- Galeri foto unlimited
-- RSVP & wishes
-- Countdown timer
-- Filter Instagram
-
-📦 **Premium - Rp 350.000**
-- Semua fitur Standard
-- Custom design
-- Video background
-- Love story timeline
-- Guest book digital
-- Revisi unlimited
-
-Paket mana yang Anda minati?`,
-    },
-    fitur: {
-      keywords: ["fitur", "feature", "apa saja", "include", "termasuk"],
-      response: `Fitur-fitur undangan digital kami:
-
-✨ **Design & Layout**
-- Responsive di semua device
-- Animasi smooth & elegant
-- Custom warna & tema
-
-🎵 **Media**
-- Musik latar otomatis
-- Galeri foto interaktif
-- Video background (paket premium)
-
-📍 **Informasi Acara**
-- Detail waktu & lokasi
-- Google Maps terintegrasi
-- Countdown timer
-
-💬 **Interaktif**
-- RSVP konfirmasi kehadiran
-- Guest book / wishes
-- Share ke social media
-
-🎨 **Customization**
-- Edit nama & tanggal
-- Upload foto sendiri
-- Pilih template favorit
-
-Ada fitur khusus yang ingin Anda tanyakan?`,
-    },
-    pemesanan: {
-      keywords: ["pesan", "order", "beli", "cara", "bagaimana"],
-      response: `Cara pemesanan sangat mudah:
-
-1️⃣ **Pilih Template**
-   - Lihat demo di halaman "Demo Aplikasi"
-   - Pilih template favorit Anda
-
-2️⃣ **Isi Form Pemesanan**
-   - Klik tombol "Pesan Sekarang"
-   - Lengkapi data mempelai & acara
-
-3️⃣ **Pembayaran**
-   - Transfer ke rekening resmi
-   - Konfirmasi pembayaran
-
-4️⃣ **Proses Pengerjaan**
-   - Estimasi 2x24 jam
-   - Revisi gratis sampai puas
-
-5️⃣ **Serah Terima**
-   - Link undangan siap dibagikan
-   - Tutorial penggunaan lengkap
-
-Siap untuk order sekarang?`,
-    },
-    waktu: {
-      keywords: ["lama", "waktu", "estimasi", "pengerjaan", "jadi"],
-      response: `⏰ **Estimasi Waktu Pengerjaan:**
-
-- Setelah pembayaran dikonfirmasi: **2x24 jam**
-- Revisi tambahan: **1x24 jam** per revisi
-- Urgent/express (+ biaya): **1x24 jam**
-
-**Proses:**
-1. Hari ke-1: Desain & layout
-2. Hari ke-2: Review & revisi
-3. Serah terima: Link siap pakai
-
-Kami pastikan undangan Anda selesai tepat waktu! 🎉`,
-    },
-    revisi: {
-      keywords: ["revisi", "edit", "ubah", "ganti", "change"],
-      response: `🔄 **Kebijakan Revisi:**
-
-**Paket Basic & Standard:**
-- 3x revisi gratis
-- Revisi tambahan: Rp 25.000/revisi
-
-**Paket Premium:**
-- Revisi UNLIMITED gratis
-- Bebas ubah sampai puas
-
-**Yang bisa direvisi:**
-- Nama & data mempelai
-- Foto & video
-- Warna tema
-- Tata letak
-- Teks & kalimat
-
-**Tidak termasuk:**
-- Ganti template (berbeda)
-- Fitur di luar paket
-
-Revisi mudah via WhatsApp!`,
-    },
-    kontak: {
-      keywords: ["kontak", "hubungi", "whatsapp", "wa", "telp", "phone"],
-      response: `📞 **Hubungi Kami:**
-
-**WhatsApp:**
-+62 812 3456 7890
-(Chat langsung dengan CS)
-
-**Email:**
-info@undangandigital.com
-
-**Jam Operasional:**
-Senin - Sabtu: 09.00 - 21.00 WIB
-Minggu: 10.00 - 18.00 WIB
-
-Fast response via WhatsApp! 💬`,
-    },
-    pembayaran: {
-      keywords: ["bayar", "transfer", "payment", "rekening", "metode"],
-      response: `💳 **Metode Pembayaran:**
-
-**Transfer Bank:**
-- BCA: 1234567890 (a.n. Undangan Digital)
-- Mandiri: 0987654321 (a.n. Undangan Digital)
-- BRI: 1122334455 (a.n. Undangan Digital)
-
-**E-Wallet:**
-- DANA: 081234567890
-- GoPay: 081234567890
-- OVO: 081234567890
-
-**Ketentuan:**
-- Full payment sebelum pengerjaan
-- Konfirmasi via WhatsApp
-- Bukti transfer wajib disertakan
-
-Setelah transfer, kirim bukti ke WA ya! 📱`,
-    },
-  };
-
-  const findBestResponse = (userInput: string): string => {
-    const input = userInput.toLowerCase();
-    
-    // Cek setiap kategori knowledge base
-    for (const [key, value] of Object.entries(knowledgeBase)) {
-      if (value.keywords.some(keyword => input.includes(keyword))) {
-        return value.response;
-      }
-    }
-
-    // Default response jika tidak ada match
-    return `Maaf, saya belum memahami pertanyaan Anda. 
-
-Beberapa hal yang bisa saya bantu:
-- Info paket & harga
-- Fitur undangan digital
-- Cara pemesanan
-- Waktu pengerjaan
-- Revisi & edit
-- Kontak & pembayaran
-
-Atau Anda bisa langsung hubungi kami via WhatsApp: +62 812 3456 7890 😊`;
-  };
-
-  const handleSendMessage = async () => {
-    if (!inputMessage.trim() || isLoading) return;
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
+    const userMsg: Message = {
+      id: `u-${Date.now()}`,
       role: "user",
-      content: inputMessage,
-      timestamp: new Date(),
+      content,
+      timeText: nowTimeText(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
-    const currentInput = inputMessage;
-    setInputMessage("");
+    setMessages((prev) => [...prev, userMsg]);
+    if (!textOverride) setInputMessage("");
     setIsLoading(true);
 
-    // Simulate thinking time
-    await new Promise(resolve => setTimeout(resolve, 800));
+    let replyText = "";
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: content }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.reply === "string" && data.reply.trim()) {
+          replyText = data.reply.trim();
+        }
+      }
+    } catch {
+      // Fallback to local FAQ
+    }
 
-    const responseText = findBestResponse(currentInput);
+    if (!replyText) {
+      await new Promise((r) => setTimeout(r, 350));
+      replyText = findBestResponse(content);
+    }
 
-    const assistantMessage: Message = {
-      id: (Date.now() + 1).toString(),
+    const botMsg: Message = {
+      id: `a-${Date.now()}`,
       role: "assistant",
-      content: responseText,
-      timestamp: new Date(),
+      content: replyText,
+      timeText: nowTimeText(),
     };
 
-    setMessages((prev) => [...prev, assistantMessage]);
+    setMessages((prev) => [...prev, botMsg]);
     setIsLoading(false);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
   const quickQuestions = [
-    "Apa saja paket yang tersedia?",
-    "Berapa lama proses pengerjaannya?",
-    "Fitur apa saja yang ada?",
-    "Bagaimana cara pemesanan?",
+    "Apa saja paket & harganya?",
+    "Bagaimana cara edit undangan?",
+    "Fitur apa saja yang tersedia?",
   ];
-
-  const handleQuickQuestion = (question: string) => {
-    setInputMessage(question);
-    setTimeout(() => {
-      handleSendMessage();
-    }, 100);
-  };
 
   return (
     <>
-      {/* Floating Chat Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 left-6 z-50 flex items-center gap-3 px-5 py-4 rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white shadow-2xl hover:shadow-pink-300/50 hover:scale-110 transition-all duration-300 group"
+          className="fixed bottom-4 left-4 z-40 flex items-center gap-2.5 rounded-full bg-[#FF5722] px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#FF5722]/30 transition hover:scale-105 hover:bg-[#E64A19] sm:bottom-5 sm:left-5 sm:px-5 sm:py-3.5"
         >
-          <FaComments className="text-xl group-hover:rotate-12 transition-transform" />
-          <span className="font-semibold text-sm">Chat dengan AI</span>
-          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-ping"></div>
-          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full"></div>
+          <FaComments className="text-lg" />
+          <span className="hidden sm:inline">Tanya Asisten</span>
         </button>
       )}
 
-      {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-6 left-6 z-50 w-[380px] h-[600px] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slideUp">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-6 py-4 flex items-center justify-between">
+        <div className="fixed bottom-3 left-3 z-50 flex h-[min(540px,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[#303841]/15 bg-white shadow-2xl animate-slideUp sm:bottom-5 sm:left-5">
+          <div className="flex items-center justify-between bg-[#303841] px-5 py-4 text-[#EFE8DD]">
             <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <FaRobot className="text-white text-xl" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#76ABAE]/25 text-[#76ABAE]">
+                <FaRobot className="text-lg" />
               </div>
               <div>
-                <h3 className="text-white font-bold text-lg">AI Assistant</h3>
-                <p className="text-white/80 text-xs">Online - Siap membantu</p>
+                <h3 className="text-base font-bold text-white">Asisten Undangan</h3>
+                <p className="text-xs text-[#76ABAE]">Siap membantu Anda</p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+              aria-label="Tutup chat"
+              className="rounded-full bg-white/15 p-2 transition hover:bg-[#FF5722]"
             >
-              <FaTimes className="text-white" />
+              <FaTimes />
             </button>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-pink-50/30 to-purple-50/30">
-            {messages.map((message) => (
+          <div className="flex-1 space-y-3 overflow-y-auto bg-[#EFE8DD]/45 p-4">
+            {messages.map((m) => (
               <div
-                key={message.id}
+                key={m.id}
                 className={`flex ${
-                  message.role === "user" ? "justify-end" : "justify-start"
+                  m.role === "user" ? "justify-end" : "justify-start"
                 }`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 ${
-                    message.role === "user"
-                      ? "bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-br-none"
-                      : "bg-white shadow-md text-gray-800 rounded-bl-none"
+                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    m.role === "user"
+                      ? "rounded-br-sm bg-[#FF5722] text-white"
+                      : "rounded-bl-sm border border-[#303841]/10 bg-white text-[#303841] shadow-sm"
                   }`}
                 >
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                    {message.content}
-                  </p>
+                  <p className="whitespace-pre-wrap">{m.content}</p>
                   <p
-                    className={`text-xs mt-1 ${
-                      message.role === "user" ? "text-white/70" : "text-gray-500"
+                    className={`mt-1 text-[10px] ${
+                      m.role === "user" ? "text-white/75" : "text-[#303841]/50"
                     }`}
                   >
-                    {message.timestamp.toLocaleTimeString("id-ID", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {m.timeText}
                   </p>
                 </div>
               </div>
@@ -357,35 +221,35 @@ Atau Anda bisa langsung hubungi kami via WhatsApp: +62 812 3456 7890 😊`;
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-white shadow-md rounded-2xl rounded-bl-none px-4 py-3">
-                  <div className="flex gap-2">
-                    <div className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"></div>
-                    <div
-                      className="w-2 h-2 bg-purple-500 rounded-full animate-bounce"
-                      style={{ animationDelay: "0.2s" }}
-                    ></div>
-                    <div
-                      className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce"
-                      style={{ animationDelay: "0.4s" }}
-                    ></div>
+                <div className="rounded-2xl border border-[#303841]/10 bg-white px-4 py-3 shadow-sm">
+                  <div className="flex gap-1.5">
+                    <span className="h-2 w-2 animate-bounce rounded-full bg-[#FF5722]" />
+                    <span
+                      className="h-2 w-2 animate-bounce rounded-full bg-[#76ABAE]"
+                      style={{ animationDelay: "0.15s" }}
+                    />
+                    <span
+                      className="h-2 w-2 animate-bounce rounded-full bg-[#303841]"
+                      style={{ animationDelay: "0.3s" }}
+                    />
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Quick Questions */}
             {messages.length === 1 && (
-              <div className="space-y-2">
-                <p className="text-xs text-gray-500 text-center mb-2">
+              <div className="space-y-2 pt-2">
+                <p className="text-center text-xs font-medium text-[#303841]/55">
                   Pertanyaan cepat:
                 </p>
-                {quickQuestions.map((question, index) => (
+                {quickQuestions.map((q) => (
                   <button
-                    key={index}
-                    onClick={() => handleQuickQuestion(question)}
-                    className="w-full text-left px-4 py-2 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-sm text-gray-700 transition-all hover:shadow-md"
+                    key={q}
+                    type="button"
+                    onClick={() => sendMessage(q)}
+                    className="w-full rounded-xl border border-[#76ABAE]/40 bg-white px-3.5 py-2 text-left text-xs font-medium text-[#303841] transition hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
                   >
-                    {question}
+                    {q}
                   </button>
                 ))}
               </div>
@@ -394,49 +258,33 @@ Atau Anda bisa langsung hubungi kami via WhatsApp: +62 812 3456 7890 😊`;
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <div className="p-4 bg-white border-t border-gray-200">
-            <div className="flex gap-2">
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Ketik pertanyaan Anda..."
-                disabled={isLoading}
-                className="flex-1 px-4 py-3 rounded-full border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-transparent outline-none transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
-              />
-              <button
-                onClick={handleSendMessage}
-                disabled={!inputMessage.trim() || isLoading}
-                className="p-3 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-              >
-                <FaPaperPlane className="text-lg" />
-              </button>
-            </div>
-            <p className="text-xs text-gray-500 mt-2 text-center">
-              AI Assistant - FAQ Based
-            </p>
-          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage();
+            }}
+            className="flex gap-2 border-t border-[#303841]/10 bg-white p-3"
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
+              placeholder="Ketik pertanyaan Anda..."
+              disabled={isLoading}
+              className="flex-1 rounded-full border border-[#303841]/25 bg-white px-4 py-2.5 text-sm text-[#303841] outline-none focus:border-[#76ABAE] focus:ring-2 focus:ring-[#76ABAE]/30"
+            />
+            <button
+              type="submit"
+              disabled={!inputMessage.trim() || isLoading}
+              aria-label="Kirim pesan"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5722] text-white shadow transition hover:bg-[#E64A19] disabled:opacity-50"
+            >
+              <FaPaperPlane className="text-sm" />
+            </button>
+          </form>
         </div>
       )}
-
-      <style jsx>{`
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-slideUp {
-          animation: slideUp 0.3s ease-out;
-        }
-      `}</style>
     </>
   );
 }

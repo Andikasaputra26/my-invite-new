@@ -2,97 +2,106 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import Image from "next/image";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import { Star } from "lucide-react";
 
-type TestimonialItem = {
-  name: string;
-  role: string;
-  message: string;
-  avatar: string;
-};
-
-const testimonials: TestimonialItem[] = [
+const testimonials = [
   {
-    name: "Andi Saputra",
-    role: "Product Manager",
+    name: "Rizky & Anisa",
+    event: "Resepsi Jakarta Selatan",
     message:
-      "Layanan ini benar-benar membantu tim kami berkembang lebih cepat. Animasi halus membuat presentasi semakin hidup.",
-    avatar: "https://i.pravatar.cc/100?img=1",
+      "Tamunya gampang banget buka undangan di HP. Fitur generator link ?to=Nama+Tamu bikin kirim undangan WhatsApp ke 300 tamu jadi cepat dan personal!",
+    avatar:
+      "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=200&q=80",
   },
   {
-    name: "Budi Santoso",
-    role: "UI/UX Designer",
+    name: "Dimas & Kartika",
+    event: "Akad & Resepsi Bandung",
     message:
-      "UI/UX terasa sangat estetik, responsif, dan interaktif. Memberikan pengalaman pengguna yang luar biasa.",
-    avatar: "https://i.pravatar.cc/100?img=2",
+      "Bisa edit sendiri tanggal, galeri foto, sampai nomor rekening amplop digital langsung dari halaman Undangan Saya tanpa harus bolak-balik tunggu revisi.",
+    avatar:
+      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=200&q=80",
   },
   {
-    name: "Citra Dewi",
-    role: "Software Engineer",
+    name: "Bagas & Nadia",
+    event: "Intimate Wedding Yogyakarta",
     message:
-      "Integrasi dengan Next.js dan GSAP berjalan mulus. Performanya ringan meski efek 3D digunakan.",
-    avatar: "https://i.pravatar.cc/100?img=3",
+      "Desain tema Ivory Champagne dan Botanical Blush terlihat sangat mewah. Orang tua dan keluarga besar suka karena tampilannya bersih dan mudah dibaca.",
+    avatar:
+      "https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=200&q=80",
   },
 ];
 
 export default function TestimonialSection() {
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-
-        gsap.fromTo(
-          card,
-          { opacity: 0, y: 50, rotateY: -30, scale: 0.9 },
-          {
-            opacity: 1,
-            y: 0,
-            rotateY: 0,
-            scale: 1,
-            duration: 1,
-            delay: i * 0.3,
-            ease: "power3.out",
-          }
-        );
-      });
-    });
+      gsap.fromTo(
+        ".testimonial-card",
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.14,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section className="relative w-full py-16 bg-gradient-to-b from-gray-900 to-black text-white overflow-hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold mb-12">
-          Apa Kata Mereka
-        </h2>
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-[#303841] py-20 text-[#EFE8DD] sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-block rounded-full border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#76ABAE]">
+            Cerita Pasangan
+          </span>
+          <h2 className="mt-4 font-editorial text-3xl font-bold text-[#EFE8DD] sm:text-5xl">
+            Dipercaya Pasangan di Momen Bahagia
+          </h2>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 perspective-[1200px]">
-          {testimonials.map((item, i) => (
+        <div className="mt-12 grid gap-7 md:grid-cols-3">
+          {testimonials.map((item) => (
             <div
-              key={i}
-              ref={(el) => {
-                cardsRef.current[i] = el;
-              }}
-              className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-xl p-6 flex flex-col items-center text-center transition-transform duration-500 transform-gpu hover:rotate-y-6 hover:translate-z-4 hover:scale-105"
-              style={{ transformStyle: "preserve-3d" }}
+              key={item.name}
+              className="testimonial-card flex flex-col justify-between rounded-3xl border border-[#76ABAE]/25 bg-[#262D35] p-7 transition hover:border-[#76ABAE]/60"
             >
-              <Image
-                src={item.avatar}
-                alt={item.name}
-                width={80}
-                height={80}
-                className="rounded-full mb-4 border-4 border-white/20 shadow-lg object-cover"
-              />
+              <div>
+                <div className="mb-4 flex gap-1 text-[#FF5722]">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star key={idx} className="h-4 w-4 fill-[#FF5722]" />
+                  ))}
+                </div>
+                <p className="text-sm leading-relaxed text-[#EFE8DD]/90 sm:text-base">
+                  &ldquo;{item.message}&rdquo;
+                </p>
+              </div>
 
-              <p className="text-lg italic mb-4">
-                &ldquo;{item.message}&rdquo;
-              </p>
-
-              <h3 className="font-semibold text-xl">{item.name}</h3>
-              <span className="text-sm text-gray-400">{item.role}</span>
+              <div className="mt-6 flex items-center gap-3.5 border-t border-[#EFE8DD]/10 pt-5">
+                <img
+                  src={item.avatar}
+                  alt={item.name}
+                  className="h-12 w-12 rounded-full border-2 border-[#76ABAE] object-cover"
+                />
+                <div>
+                  <h3 className="font-semibold text-white">{item.name}</h3>
+                  <p className="text-xs text-[#76ABAE]">{item.event}</p>
+                </div>
+              </div>
             </div>
           ))}
         </div>

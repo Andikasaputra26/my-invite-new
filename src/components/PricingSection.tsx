@@ -1,119 +1,119 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-
-const pricingPackages = [
-  {
-    name: "Basic",
-    price: "Rp 100.000",
-    features: [
-      "Responsive Mobile Friendly",
-      "RSVP & Ucapan",
-      "Galeri Foto & Video",
-      "Navigasi Lokasi",
-    ],
-    color: "from-pink-100 to-purple-100",
-  },
-  {
-    name: "Premium",
-    price: "Rp 200.000",
-    features: [
-      "Semua fitur Basic",
-      "Autoplay Backsound",
-      "Elegant & Colorful Styles",
-      "Story Love Timeline",
-    ],
-    color: "from-purple-100 to-indigo-100",
-    popular: true,
-  },
-  {
-    name: "Exclusive",
-    price: "Rp 350.000",
-    features: [
-      "Semua fitur Premium",
-      "Custom Nama Tamu",
-      "Love Gift (Cashless)",
-      "Support Prioritas 24/7",
-    ],
-    color: "from-pink-200 to-purple-200",
-  },
-];
+import { Check } from "lucide-react";
+import { formatRupiah, PACKAGES, TEMPLATES } from "@/lib/constants";
 
 export default function PricingSection() {
-  const cardsRef = useRef<HTMLDivElement[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-
-    if (cardsRef.current.length > 0) {
-      cardsRef.current.forEach((card, i) => {
-        const row = Math.floor(i / 3);
-        gsap.from(card, {
-          opacity: 0,
-          y: 80,
-          rotateY: -90,
-          duration: 1,
-          ease: "back.out(1.7)",
-          delay: row * 0.3,
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".pricing-card",
+        { opacity: 0, y: 32 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power3.out",
           scrollTrigger: {
-            trigger: card,
-            start: "top 85%",
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
           },
-        });
-      });
-    }
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, []);
+
+  const defaultTemplateByTier = (tier: string) => {
+    const match = TEMPLATES.find((t) => t.packageTier === tier);
+    return match ? match.slug : TEMPLATES[0].slug;
+  };
 
   return (
     <section
-      id="pricing"
-      className="relative z-10 bg-gradient-to-b from-pink-50 to-purple-50 py-20"
+      ref={sectionRef}
+      id="paket"
+      className="relative z-10 bg-[#EFE8DD] py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-6 text-center">
-        <div className="text-center">
-          <h2 className="inline-block rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-6 py-2 text-sm font-semibold text-white shadow-md">
-            PILIH PAKET TERBAIKMU
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-block rounded-full border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#303841]">
+            Pilihan Paket
+          </span>
+          <h2 className="mt-4 font-editorial text-3xl font-bold text-[#303841] sm:text-5xl">
+            Harga Transparan untuk Momen Spesial
           </h2>
+          <p className="mt-3 text-base text-[#303841]/75 sm:text-lg">
+            Sekali klaim paket, akses editor kustomisasi langsung aktif di menu
+            Undangan Saya.
+          </p>
         </div>
-        <p className="mt-4 text-lg font-medium text-gray-700">
-          Sesuaikan kebutuhan undangan digitalmu dengan paket yang kami
-          sediakan.
-        </p>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {pricingPackages.map((pkg, i) => (
+        <div className="mt-14 grid gap-8 lg:grid-cols-3">
+          {PACKAGES.map((pkg) => (
             <div
-              key={i}
-              ref={(el) => {
-                if (el) cardsRef.current[i] = el;
-              }}
-              className={`feature-card group relative rounded-2xl bg-gradient-to-br ${pkg.color} p-8 shadow-md transition duration-300 hover:-translate-y-2 hover:scale-105 hover:shadow-2xl`}
+              key={pkg.id}
+              className={`pricing-card relative flex flex-col justify-between rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 ${
+                pkg.popular
+                  ? "border-[#FF5722] bg-white shadow-xl ring-2 ring-[#FF5722]/15"
+                  : "border-[#303841]/10 bg-white/95 shadow-sm hover:border-[#76ABAE] hover:shadow-lg"
+              }`}
             >
               {pkg.popular && (
-                <span className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-4 py-1 text-xs font-semibold text-white shadow-md">
+                <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#FF5722] px-4 py-1 text-xs font-semibold text-white shadow-md">
                   Paling Populer
                 </span>
               )}
 
-              <h3 className="text-2xl font-bold text-gray-800">{pkg.name}</h3>
-              <p className="mt-4 text-4xl font-extrabold text-pink-600">
-                {pkg.price}
-              </p>
+              <div>
+                <h3 className="font-editorial text-2xl font-bold text-[#303841]">
+                  Paket {pkg.name}
+                </h3>
+                <p className="mt-1.5 text-sm text-[#303841]/70">{pkg.tagline}</p>
 
-              <ul className="mt-6 space-y-3 text-left">
-                {pkg.features.map((feature, j) => (
-                  <li key={j} className="flex items-center">
-                    <span className="mr-2 text-green-500">✓</span>
-                    <span className="text-gray-700">{feature}</span>
-                  </li>
-                ))}
-              </ul>
+                <div className="mt-6 flex items-baseline gap-2.5">
+                  <span className="text-3xl font-extrabold text-[#303841] sm:text-4xl">
+                    {formatRupiah(pkg.price)}
+                  </span>
+                  {pkg.originalPrice && (
+                    <span className="text-sm text-[#303841]/45 line-through">
+                      {formatRupiah(pkg.originalPrice)}
+                    </span>
+                  )}
+                </div>
 
-              <button className="mt-8 w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg transition-transform duration-300 hover:scale-110 hover:shadow-xl">
-                Pilih Paket
-              </button>
+                <ul className="mt-7 space-y-3 text-sm text-[#303841]/85">
+                  {pkg.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#76ABAE] text-white">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                href={`/checkout?template=${defaultTemplateByTier(pkg.name)}&package=${pkg.name}`}
+                className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-all ${
+                  pkg.popular
+                    ? "bg-[#FF5722] text-white shadow-md hover:bg-[#E64A19]"
+                    : "border border-[#303841]/25 bg-[#EFE8DD]/60 text-[#303841] hover:border-[#76ABAE] hover:bg-[#76ABAE] hover:text-white"
+                }`}
+              >
+                Pilih Paket {pkg.name}
+              </Link>
             </div>
           ))}
         </div>

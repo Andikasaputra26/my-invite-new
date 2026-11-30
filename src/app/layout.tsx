@@ -1,20 +1,10 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/dist/ScrollToPlugin";
-
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
-  title: "Undangan Digital Elegan",
-  description: "Buat undangan digital Anda dengan mudah dan elegan.",
+  title: "Undangan Digital — Marketplace Undangan Pernikahan Elegan",
+  description:
+    "Buat, kustomisasi, dan bagikan undangan pernikahan digital yang elegan, interaktif, dan responsif dengan mudah.",
 };
 
 export default function RootLayout({
@@ -23,8 +13,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
-      <body className={montserrat.className}>{children}</body>
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
+      </head>
+      <body
+        className="min-h-screen bg-[#EFE8DD] font-sans text-[#303841] antialiased selection:bg-[#76ABAE]/30 selection:text-[#303841]"
+        suppressHydrationWarning
+      >
+        {children}
+      </body>
     </html>
   );
 }

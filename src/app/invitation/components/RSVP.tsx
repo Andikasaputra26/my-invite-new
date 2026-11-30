@@ -100,7 +100,7 @@ export default function RSVP(): JSX.Element {
 
         {comments.length === 0 && (
           <p className="text-gray-500 italic">
-            Belum ada ucapan. Jadilah yang pertama ✨
+            Belum ada ucapan. Jadilah yang pertama
           </p>
         )}
       </div>
