@@ -14,7 +14,18 @@
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
     }
   ],
-  "headers": [],
+  "headers": [
+    {
+      "source": "/((?!_next/static|_next/image|audio|.*\\.(?:svg|png|jpg|jpeg|webp|mp4|wav|ico)$).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ],
+      "regex": "^(?:/((?!_next/static|_next/image|audio|.*\\.(?:svg|png|jpg|jpeg|webp|mp4|wav|ico)$).*))(?:/)?$"
+    }
+  ],
   "rewrites": {
     "beforeFiles": [],
     "afterFiles": [],

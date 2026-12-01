@@ -5,16 +5,16 @@
   "/api/payment/klikqris/status/route": "app/api/payment/klikqris/status/route.js",
   "/api/payment/klikqris/transactions/route": "app/api/payment/klikqris/transactions/route.js",
   "/api/payment/klikqris/webhook/route": "app/api/payment/klikqris/webhook/route.js",
-  "/_global-error/page": "app/_global-error/page.js",
   "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/admin/page": "app/admin/page.js",
   "/checkout/page": "app/checkout/page.js",
   "/login/page": "app/login/page.js",
   "/my-invitations/[id]/page": "app/my-invitations/[id]/page.js",
   "/my-invitations/page": "app/my-invitations/page.js",
-  "/templates/page": "app/templates/page.js",
   "/page": "app/page.js",
+  "/templates/page": "app/templates/page.js",
   "/u/[data]/page": "app/u/[data]/page.js",
   "/invitation/page": "app/invitation/page.js"
 }
