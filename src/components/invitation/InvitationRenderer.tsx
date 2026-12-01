@@ -101,7 +101,6 @@ export default function InvitationRenderer({
     caption: string;
   } | null>(null);
 
-  // Rich, theme-aware GSAP ScrollTrigger choreography for all 4 templates
   useEffect(() => {
     if (!opened || !mainRef.current) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -113,7 +112,6 @@ export default function InvitationRenderer({
     const motion = getThemeMotionProfile(invitation.themeKey);
 
     const ctx = gsap.context(() => {
-      // 1. Hero opening choreography
       const heroTl = gsap.timeline({ defaults: { ease: motion.ease } });
       heroTl
         .fromTo(
@@ -128,7 +126,6 @@ export default function InvitationRenderer({
           "-=0.85"
         );
 
-      // 2. Hero parallax + subtle fade out on scroll
       gsap.to(".inv-hero-bg", {
         yPercent: motion.parallaxY,
         scale: 1.1,
@@ -155,7 +152,6 @@ export default function InvitationRenderer({
         },
       });
 
-      // 3. Ornamental divider lines draw animation
       gsap.utils.toArray<HTMLElement>(".inv-divider-line").forEach((line) => {
         gsap.fromTo(
           line,
@@ -175,7 +171,6 @@ export default function InvitationRenderer({
         );
       });
 
-      // 4. Section headings & quote reveal
       gsap.utils.toArray<HTMLElement>(".inv-reveal-section").forEach((section) => {
         gsap.fromTo(
           section,
@@ -195,7 +190,6 @@ export default function InvitationRenderer({
         );
       });
 
-      // 5. Couple cards + circular portrait zoom reveal
       gsap.utils.toArray<HTMLElement>(".inv-couple-card").forEach((card, idx) => {
         const photo = card.querySelector(".inv-couple-photo");
         const tl = gsap.timeline({
@@ -230,7 +224,6 @@ export default function InvitationRenderer({
         }
       });
 
-      // 6. Countdown & Staggered Card Groups (Schedule, Gift, Wishes)
       gsap.utils.toArray<HTMLElement>(".inv-stagger-group").forEach((group) => {
         const children = group.querySelectorAll(".inv-stagger-item");
         if (children.length === 0) return;
@@ -254,7 +247,6 @@ export default function InvitationRenderer({
         );
       });
 
-      // 7. Love Story individual timeline milestone reveal
       gsap.utils.toArray<HTMLElement>(".inv-story-card").forEach((item) => {
         gsap.fromTo(
           item,
@@ -275,7 +267,6 @@ export default function InvitationRenderer({
         );
       });
 
-      // 8. Gallery staggered photo wave
       const galleryWrap = mainRef.current?.querySelector(".inv-gallery-grid");
       if (galleryWrap) {
         const photos = galleryWrap.querySelectorAll(".inv-gallery-item");
@@ -301,7 +292,6 @@ export default function InvitationRenderer({
         }
       }
 
-      // 9. Closing Footer grace reveal
       const footerEl = mainRef.current?.querySelector(".inv-footer-section");
       if (footerEl) {
         gsap.fromTo(
@@ -334,7 +324,6 @@ export default function InvitationRenderer({
     };
   }, [opened, invitation.themeKey, scrollContainerRef]);
 
-  // Countdown state
   const targetTimestamp = useMemo(() => {
     const dt = new Date(`${invitation.akadDate || "2027-06-20"}T08:00:00`);
     return Number.isNaN(dt.getTime()) ? Date.now() + 86400000 : dt.getTime();
@@ -362,7 +351,6 @@ export default function InvitationRenderer({
     return () => clearInterval(timer);
   }, [targetTimestamp]);
 
-  // RSVP state persisted in localStorage
   const rsvpStorageKey = `${invitation.groomName}-${invitation.brideName}-${invitation.akadDate}`
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "");
@@ -418,7 +406,6 @@ export default function InvitationRenderer({
       setCopiedIdx(idx);
       setTimeout(() => setCopiedIdx(null), 2000);
     } catch {
-      // Fallback ignored
     }
   };
 
@@ -556,7 +543,6 @@ export default function InvitationRenderer({
             </section>
           )}
 
-          {/* Bride & Groom */}
           <section className="px-4 py-16 sm:py-24">
             <div className="mx-auto max-w-5xl">
               <div className="inv-reveal-section text-center">
@@ -574,7 +560,6 @@ export default function InvitationRenderer({
               </div>
 
               <div className="mt-12 grid gap-8 md:grid-cols-2">
-                {/* Groom Card */}
                 <div
                   className={`inv-couple-card overflow-hidden rounded-3xl border p-6 text-center shadow-sm sm:p-8 ${theme.cardBg}`}
                 >
@@ -1007,13 +992,12 @@ export default function InvitationRenderer({
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold">{entry.guestName}</p>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            entry.attendance === "Hadir"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : entry.attendance === "Ragu-ragu"
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${entry.attendance === "Hadir"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : entry.attendance === "Ragu-ragu"
                               ? "bg-amber-100 text-amber-700"
                               : "bg-rose-100 text-rose-700"
-                          }`}
+                            }`}
                         >
                           {entry.attendance}
                         </span>
