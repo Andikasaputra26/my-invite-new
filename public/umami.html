@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Umami Analytics — Undangan Digital</title>
+  <title>Umami Analytics — Kirim Lokasi</title>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="86792990-8b55-4baa-a152-dcaa7f57d0b0"></script>
   <style>
     * {
@@ -27,7 +27,7 @@
       background: #ffffff;
       border: 1px solid rgba(48, 56, 65, 0.12);
       border-radius: 24px;
-      padding: 32px;
+      padding: 28px;
       box-shadow: 0 20px 40px -20px rgba(48, 56, 65, 0.2);
       text-align: center;
     }
@@ -44,7 +44,7 @@
     }
     h1 {
       margin-top: 16px;
-      font-size: 28px;
+      font-size: 26px;
       color: #303841;
     }
     p {
@@ -54,7 +54,7 @@
       color: rgba(48, 56, 65, 0.75);
     }
     .info-box {
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 14px;
       border-radius: 14px;
       background: #EFE8DD;
@@ -62,9 +62,31 @@
       font-size: 12px;
       word-break: break-all;
       color: #303841;
+      text-align: left;
+      line-height: 1.6;
+    }
+    .location-result {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(118, 171, 174, 0.5);
+      background: rgba(118, 171, 174, 0.12);
+      font-size: 13px;
+      text-align: left;
+      color: #303841;
+      line-height: 1.6;
+    }
+    .location-result a {
+      color: #FF5722;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .location-result a:hover {
+      text-decoration: underline;
     }
     .actions {
-      margin-top: 24px;
+      margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -79,10 +101,15 @@
       text-decoration: none;
       cursor: pointer;
       border: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.15s ease;
     }
-    .btn:hover {
-      opacity: 0.9;
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .btn-primary {
       background: #FF5722;
@@ -99,24 +126,29 @@
       color: #76ABAE;
       min-height: 18px;
     }
+    .status.error {
+      color: #FF5722;
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <span class="badge">Umami Cloud Tracking</span>
-    <h1>Halaman Pelacakan Umami</h1>
+    <h1>Konfirmasi &amp; Kirim Lokasi</h1>
     <p>
-      File HTML ini sudah terpasang script Umami Analytics Anda dan siap diakses
-      melalui browser untuk mencatat kunjungan serta event.
+      Klik tombol di bawah untuk membagikan koordinat lokasi Anda saat ini
+      dan mengirimkannya ke laporan Umami Analytics.
     </p>
 
     <div class="info-box">
       Website ID: 86792990-8b55-4baa-a152-dcaa7f57d0b0
     </div>
 
+    <div id="locationResult" class="location-result"></div>
+
     <div class="actions">
-      <button type="button" class="btn btn-primary" onclick="testUmamiEvent()">
-        Kirim Test Event
+      <button id="sendBtn" type="button" class="btn btn-primary" onclick="sendLocationToUmami()">
+        Kirim Lokasi Sekarang
       </button>
       <a href="/" class="btn btn-secondary">Kembali ke Beranda</a>
     </div>
@@ -125,14 +157,81 @@
   </main>
 
   <script>
-    function testUmamiEvent() {
+    function setStatus(text, isError) {
       var statusEl = document.getElementById("status");
-      if (window.umami && typeof window.umami.track === "function") {
-        window.umami.track("test-event-html");
-        statusEl.textContent = "Event 'test-event-html' berhasil dikirim ke Umami!";
-      } else {
-        statusEl.textContent = "Script Umami masih dimuat atau terblokir ad-blocker.";
+      statusEl.textContent = text;
+      statusEl.className = isError ? "status error" : "status";
+    }
+
+    function sendLocationToUmami() {
+      var btn = document.getElementById("sendBtn");
+      var resultBox = document.getElementById("locationResult");
+
+      if (!navigator.geolocation) {
+        setStatus("Browser Anda tidak mendukung fitur geolokasi.", true);
+        return;
       }
+
+      btn.disabled = true;
+      btn.textContent = "Mengambil Lokasi...";
+      setStatus("Meminta izin akses lokasi di browser...", false);
+
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          var lat = Number(position.coords.latitude.toFixed(6));
+          var lng = Number(position.coords.longitude.toFixed(6));
+          var accuracy = Math.round(position.coords.accuracy);
+          var mapsUrl = "https://maps.google.com/?q=" + lat + "," + lng;
+          var timestamp = new Date().toISOString();
+
+          var sentToUmami = false;
+          if (window.umami && typeof window.umami.track === "function") {
+            window.umami.track("user-location", {
+              latitude: lat,
+              longitude: lng,
+              accuracy_m: accuracy,
+              maps_url: mapsUrl,
+              timestamp: timestamp
+            });
+            sentToUmami = true;
+          }
+
+          resultBox.style.display = "block";
+          resultBox.innerHTML =
+            "<strong>Koordinat Terkirim:</strong><br/>" +
+            "Latitude: " + lat + "<br/>" +
+            "Longitude: " + lng + "<br/>" +
+            "Akurasi: ±" + accuracy + " meter<br/>" +
+            "<a href=\"" + mapsUrl + "\" target=\"_blank\" rel=\"noreferrer\">Buka Titik di Google Maps →</a>";
+
+          if (sentToUmami) {
+            setStatus("Lokasi berhasil dikirim ke event 'user-location' di Umami!", false);
+          } else {
+            setStatus("Lokasi terbaca, namun script Umami belum termuat / terblokir ad-blocker.", true);
+          }
+
+          btn.disabled = false;
+          btn.textContent = "Kirim Ulang Lokasi";
+        },
+        function (err) {
+          var msg = "Gagal mengambil lokasi.";
+          if (err.code === err.PERMISSION_DENIED) {
+            msg = "Izin lokasi ditolak. Mohon izinkan akses lokasi pada browser.";
+          } else if (err.code === err.POSITION_UNAVAILABLE) {
+            msg = "Informasi lokasi sedang tidak tersedia.";
+          } else if (err.code === err.TIMEOUT) {
+            msg = "Waktu permintaan lokasi habis. Silakan coba lagi.";
+          }
+          setStatus(msg, true);
+          btn.disabled = false;
+          btn.textContent = "Kirim Lokasi Sekarang";
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0
+        }
+      );
     }
   </script>
 </body>
