@@ -31,6 +31,18 @@ const knowledgeBase = [
 - 4 tema premium siap pakai & dukungan prioritas`,
   },
   {
+    keywords: ["tema", "template", "desain", "desainnya"],
+    response: `Tersedia 4 tema kurasi di Katalog (/templates):
+- Ivory Champagne (Luxury Minimalist — Rp 250.000)
+- Obsidian Noir (Modern Editorial — Rp 350.000)
+- Botanical Blush (Romantic Floral — Rp 150.000)
+- Royal Heritage Gold (Classic Timeless — Rp 350.000)`,
+  },
+  {
+    keywords: ["bayar", "qris", "klikqris", "pembayaran", "checkout"],
+    response: `Pembayaran menggunakan KlikQRIS (barcode QRIS dinamis) di halaman /checkout yang mendukung GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, dan seluruh m-banking. Setelah terbayar, template langsung aktif di menu "Undangan Saya".`,
+  },
+  {
     keywords: ["fitur", "feature", "apa saja", "include", "termasuk"],
     response: `Fitur utama Undangan Digital kami:
 - 4 tema kurasi elegan (Ivory Champagne, Obsidian Noir, Botanical Blush, Royal Gold)
@@ -43,8 +55,8 @@ const knowledgeBase = [
     keywords: ["pesan", "order", "beli", "cara", "bagaimana", "edit", "kustomisasi"],
     response: `Cara membuat & membagikan undangan:
 1. Buka Katalog Tema (/templates) lalu pilih tema favorit Anda.
-2. Lakukan klaim tema di halaman Checkout atau tombol Buat Undangan.
-3. Buka menu "Undangan Saya" untuk mengedit nama mempelai, orang tua, tanggal, lokasi, musik, & amplop digital.
+2. Lakukan pembayaran KlikQRIS di halaman Checkout (/checkout).
+3. Buka menu "Undangan Saya" (/my-invitations) untuk mengedit nama mempelai, orang tua, tanggal, lokasi, musik, & amplop digital.
 4. Salin tautan publik (/u/...) atau buat link khusus tamu (?to=Nama+Tamu) dan kirim via WhatsApp!`,
   },
   {
@@ -63,10 +75,10 @@ function findBestResponse(userInput: string): string {
       return item.response;
     }
   }
-  return `Terima kasih telah menghubungi kami! Anda bisa menanyakan seputar:
-- Paket & harga (Basic, Standard, Premium)
-- Fitur & kustomisasi di Undangan Saya
-- Cara membagikan link undangan (?to=Nama+Tamu)
+  return `Saat ini koneksi ke Gemini AI sedang offline, jadi saya memakai mode bantuan cepat website. Anda bisa menanyakan seputar:
+- Paket, tema & harga (Basic, Standard, Premium)
+- Pembayaran barcode KlikQRIS
+- Cara edit undangan di Undangan Saya & link tamu (?to=Nama+Tamu)
 - Kontak WhatsApp: +62 812-3456-7890`;
 }
 
@@ -84,12 +96,13 @@ export default function ChatbotAI() {
       id: "welcome",
       role: "assistant",
       content:
-        "Halo! Saya asisten Undangan Digital. Ada yang ingin Anda tanyakan tentang tema, paket, atau cara kustomisasi undangan?",
+        "Halo! Saya asisten AI Undangan Digital (didukung Gemini AI). Anda bisa bertanya tentang tema, paket, pembayaran KlikQRIS, cara edit undangan, maupun pertanyaan random apa saja!",
       timeText: "Online",
     },
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [aiStatus, setAiStatus] = useState<"gemini" | "fallback">("gemini");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -107,6 +120,11 @@ export default function ChatbotAI() {
     const content = (textOverride ?? inputMessage).trim();
     if (!content || isLoading) return;
 
+    const historySnapshot = messages
+      .filter((m) => m.id !== "welcome")
+      .slice(-10)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     const userMsg: Message = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -123,20 +141,22 @@ export default function ChatbotAI() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: content }),
+        body: JSON.stringify({ message: content, history: historySnapshot }),
       });
       if (res.ok) {
         const data = await res.json();
         if (typeof data?.reply === "string" && data.reply.trim()) {
           replyText = data.reply.trim();
+          setAiStatus("gemini");
         }
       }
     } catch {
-      // Fallback to local FAQ
+      // Fallback handled below
     }
 
     if (!replyText) {
-      await new Promise((r) => setTimeout(r, 350));
+      setAiStatus("fallback");
+      await new Promise((r) => setTimeout(r, 300));
       replyText = findBestResponse(content);
     }
 
@@ -152,9 +172,9 @@ export default function ChatbotAI() {
   };
 
   const quickQuestions = [
-    "Apa saja paket & harganya?",
-    "Bagaimana cara edit undangan?",
-    "Fitur apa saja yang tersedia?",
+    "Apa saja tema & paket harganya?",
+    "Bagaimana cara bayar pakai KlikQRIS & edit undangan?",
+    "Buatkan 3 kalimat ucapan pernikahan yang menyentuh",
   ];
 
   return (
@@ -166,7 +186,7 @@ export default function ChatbotAI() {
           className="fixed bottom-4 left-4 z-40 flex items-center gap-2.5 rounded-full bg-[#FF5722] px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#FF5722]/30 transition hover:scale-105 hover:bg-[#E64A19] sm:bottom-5 sm:left-5 sm:px-5 sm:py-3.5"
         >
           <FaComments className="text-lg" />
-          <span className="hidden sm:inline">Tanya Asisten</span>
+          <span className="hidden sm:inline">Tanya AI</span>
         </button>
       )}
 
@@ -178,8 +198,12 @@ export default function ChatbotAI() {
                 <FaRobot className="text-lg" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Asisten Undangan</h3>
-                <p className="text-xs text-[#76ABAE]">Siap membantu Anda</p>
+                <h3 className="text-base font-bold text-white">Asisten AI</h3>
+                <p className="text-xs text-[#76ABAE]">
+                  {aiStatus === "gemini"
+                    ? "Gemini AI • Siap menjawab apa saja"
+                    : "Mode Offline • FAQ Website"}
+                </p>
               </div>
             </div>
             <button
@@ -207,7 +231,7 @@ export default function ChatbotAI() {
                       : "rounded-bl-sm border border-[#303841]/10 bg-white text-[#303841] shadow-sm"
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{m.content}</p>
+                  <p className="whitespace-pre-wrap break-words">{m.content}</p>
                   <p
                     className={`mt-1 text-[10px] ${
                       m.role === "user" ? "text-white/75" : "text-[#303841]/50"
@@ -270,7 +294,7 @@ export default function ChatbotAI() {
               type="text"
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
-              placeholder="Ketik pertanyaan Anda..."
+              placeholder="Tanya soal undangan atau apa saja..."
               disabled={isLoading}
               className="flex-1 rounded-full border border-[#303841]/25 bg-white px-4 py-2.5 text-sm text-[#303841] outline-none focus:border-[#76ABAE] focus:ring-2 focus:ring-[#76ABAE]/30"
             />
