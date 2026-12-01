@@ -1,0 +1,14 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/chat/route": "app/api/chat/route.js",
+  "/checkout/page": "app/checkout/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/invitation/page": "app/invitation/page.js",
+  "/login/page": "app/login/page.js",
+  "/my-invitations/[id]/page": "app/my-invitations/[id]/page.js",
+  "/my-invitations/page": "app/my-invitations/page.js",
+  "/page": "app/page.js",
+  "/templates/page": "app/templates/page.js",
+  "/u/[data]/page": "app/u/[data]/page.js"
+}

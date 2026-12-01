@@ -1,0 +1,14 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/chat/route": "/api/chat",
+  "/checkout/page": "/checkout",
+  "/favicon.ico/route": "/favicon.ico",
+  "/invitation/page": "/invitation",
+  "/login/page": "/login",
+  "/my-invitations/[id]/page": "/my-invitations/[id]",
+  "/my-invitations/page": "/my-invitations",
+  "/page": "/",
+  "/templates/page": "/templates",
+  "/u/[data]/page": "/u/[data]"
+}
