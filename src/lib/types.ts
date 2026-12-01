@@ -145,3 +145,34 @@ export interface SharedInvitationPayload {
   mt: string;
   ma: boolean;
 }
+
+export type OrderStatus = "PENDING" | "SUCCESS" | "EXPIRED";
+
+export interface OrderRecord {
+  orderId: string;
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  customerWhatsapp: string;
+  groomName: string;
+  brideName: string;
+  templateId: string;
+  templateSlug: string;
+  templateName: string;
+  packageTier: PackageTier;
+  amount: number;
+  amountUniq: number;
+  totalAmount: number;
+  paymentMethod: "klikqris";
+  status: OrderStatus;
+  qrisUrl?: string;
+  qrisImage?: string;
+  qrisString?: string;
+  merchantName?: string;
+  expiredAt?: string;
+  paidAt?: string | null;
+  gatewayMode?: "live" | "fallback";
+  gatewayMessage?: string;
+  createdAt: string;
+  updatedAt: string;
+}

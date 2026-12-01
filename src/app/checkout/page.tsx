@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -16,9 +16,24 @@ import {
   getCurrentSession,
   loginLocalUser,
   registerLocalUser,
+  updateLocalOrderStatus,
+  upsertLocalOrder,
 } from "@/lib/localStore";
-import type { PackageTier, SessionUser } from "@/lib/types";
-import { Check, CreditCard, ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
+import type { OrderRecord, PackageTier, SessionUser } from "@/lib/types";
+import {
+  Check,
+  CreditCard,
+  ShieldCheck,
+  AlertCircle,
+  ArrowLeft,
+  QrCode,
+  RefreshCw,
+  Clock,
+  CheckCircle2,
+  X,
+  Download,
+  Copy,
+} from "lucide-react";
 
 function CheckoutContent() {
   const router = useRouter();
@@ -47,6 +62,17 @@ function CheckoutContent() {
   const [error, setError] = useState("");
   const [processing, setProcessing] = useState(false);
 
+  // KlikQRIS Payment State
+  const [activeOrder, setActiveOrder] = useState<OrderRecord | null>(null);
+  const [activeUserId, setActiveUserId] = useState<string>("");
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [claimedInvitationId, setClaimedInvitationId] = useState<string | null>(
+    null
+  );
+  const [copiedNominal, setCopiedNominal] = useState(false);
+  const [useSecondaryQr, setUseSecondaryQr] = useState(false);
+
   useEffect(() => {
     const s = getCurrentSession();
     setSession(s);
@@ -61,6 +87,77 @@ function CheckoutContent() {
     TEMPLATES.find((t) => t.id === selectedTemplateId) || TEMPLATES[0];
   const activePackage =
     PACKAGES.find((p) => p.id === selectedPackage) || PACKAGES[1];
+
+  const finalizeOrderSuccess = useCallback(
+    (order: OrderRecord, userId: string) => {
+      updateLocalOrderStatus(order.orderId, "SUCCESS", new Date().toISOString());
+      setActiveOrder((prev) =>
+        prev ? { ...prev, status: "SUCCESS", paidAt: new Date().toISOString() } : prev
+      );
+
+      if (!claimedInvitationId) {
+        const tpl =
+          TEMPLATES.find((t) => t.id === order.templateId) || activeTemplate;
+        const created = claimTemplateForUser(userId, tpl, {
+          packageTier: order.packageTier,
+          title: `Pernikahan ${order.groomName} & ${order.brideName}`,
+          groomName: order.groomName.split(" ")[0],
+          groomFullName: order.groomName,
+          brideName: order.brideName.split(" ")[0],
+          brideFullName: order.brideName,
+          akadDate: akadDate || "2027-06-20",
+          resepsiDate: akadDate || "2027-06-20",
+        });
+        setClaimedInvitationId(created.id);
+      }
+    },
+    [activeTemplate, akadDate, claimedInvitationId]
+  );
+
+  const checkPaymentStatus = useCallback(
+    async (silent = false) => {
+      if (!activeOrder || activeOrder.status === "SUCCESS") return;
+      if (!silent) setCheckingStatus(true);
+      try {
+        const res = await fetch(
+          `/api/payment/klikqris/status?order_id=${encodeURIComponent(
+            activeOrder.orderId
+          )}`
+        );
+        const data = await res.json();
+        if (res.ok && data?.status === "SUCCESS") {
+          setStatusMessage("Pembayaran QRIS terkonfirmasi! Mengaktifkan template...");
+          finalizeOrderSuccess(activeOrder, activeUserId);
+        } else if (res.ok && data?.status === "EXPIRED") {
+          updateLocalOrderStatus(activeOrder.orderId, "EXPIRED");
+          setActiveOrder((prev) =>
+            prev ? { ...prev, status: "EXPIRED" } : prev
+          );
+          setStatusMessage("Kode QRIS telah kedaluwarsa. Silakan buat transaksi baru.");
+        } else if (!silent) {
+          setStatusMessage(
+            "Menunggu pembayaran Anda. Silakan scan barcode QRIS di atas."
+          );
+        }
+      } catch {
+        if (!silent) {
+          setStatusMessage("Gagal mengecek status ke server.");
+        }
+      } finally {
+        if (!silent) setCheckingStatus(false);
+      }
+    },
+    [activeOrder, activeUserId, finalizeOrderSuccess]
+  );
+
+  // Auto poll KlikQRIS every 5 seconds while QR modal is open & PENDING
+  useEffect(() => {
+    if (!activeOrder || activeOrder.status !== "PENDING") return;
+    const interval = setInterval(() => {
+      checkPaymentStatus(true);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeOrder, checkPaymentStatus]);
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,20 +200,63 @@ function CheckoutContent() {
     }
 
     setProcessing(true);
-    await new Promise((r) => setTimeout(r, 450));
+    setStatusMessage("");
+    setClaimedInvitationId(null);
 
-    const created = claimTemplateForUser(current.id, activeTemplate, {
-      packageTier: activePackage.id,
-      title: `Pernikahan ${groomName.trim()} & ${brideName.trim()}`,
-      groomName: groomName.trim().split(" ")[0],
-      groomFullName: groomName.trim(),
-      brideName: brideName.trim().split(" ")[0],
-      brideFullName: brideName.trim(),
-      akadDate: akadDate || "2027-06-20",
-      resepsiDate: akadDate || "2027-06-20",
-    });
+    try {
+      const res = await fetch("/api/payment/klikqris/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: current.id,
+          customerName: current.name,
+          customerEmail: current.email,
+          customerWhatsapp: current.whatsapp || customerWa,
+          groomName: groomName.trim(),
+          brideName: brideName.trim(),
+          templateId: activeTemplate.id,
+          templateSlug: activeTemplate.slug,
+          packageTier: activePackage.id,
+        }),
+      });
 
-    router.push(`/my-invitations/${created.id}?claimed=1`);
+      const data = await res.json();
+      if (!res.ok || !data?.order) {
+        setError(data?.error || "Gagal membuat transaksi QRIS.");
+        setProcessing(false);
+        return;
+      }
+
+      const order = data.order as OrderRecord;
+      upsertLocalOrder(order);
+      setActiveUserId(current.id);
+      setUseSecondaryQr(false);
+      setActiveOrder(order);
+    } catch {
+      setError("Terjadi kesalahan saat menghubungi gateway pembayaran KlikQRIS.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleSimulateSuccess = async () => {
+    if (!activeOrder) return;
+    setCheckingStatus(true);
+    try {
+      await fetch("/api/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: activeOrder.orderId,
+          status: "SUCCESS",
+        }),
+      });
+    } catch {
+      // Proceed locally
+    }
+    setStatusMessage("Pembayaran terverifikasi! Template telah aktif.");
+    finalizeOrderSuccess(activeOrder, activeUserId);
+    setCheckingStatus(false);
   };
 
   return (
@@ -131,11 +271,11 @@ function CheckoutContent() {
 
       <div className="mt-4">
         <h1 className="font-editorial text-3xl font-bold text-[#303841] sm:text-4xl">
-          Checkout &amp; Klaim Template Undangan
+          Checkout &amp; Pembayaran KlikQRIS
         </h1>
         <p className="mt-1.5 text-sm text-[#303841]/75 sm:text-base">
-          Setelah dikonfirmasi, template langsung aktif di menu{" "}
-          <strong>Undangan Saya</strong> untuk Anda edit dan bagikan.
+          Scan barcode QRIS yang muncul untuk mengaktifkan template langsung ke
+          menu <strong>Undangan Saya</strong>.
         </p>
       </div>
 
@@ -249,7 +389,9 @@ function CheckoutContent() {
               <h2 className="text-lg font-bold text-[#303841]">4. Akun Customer</h2>
               {!session && (
                 <Link
-                  href={`/login?redirect=${encodeURIComponent(`/checkout?template=${activeTemplate.slug}`)}`}
+                  href={`/login?redirect=${encodeURIComponent(
+                    `/checkout?template=${activeTemplate.slug}`
+                  )}`}
                   className="text-xs font-semibold text-[#FF5722] hover:underline"
                 >
                   Sudah punya akun? Masuk
@@ -306,7 +448,7 @@ function CheckoutContent() {
             )}
           </div>
 
-          {/* 5. Payment Method */}
+          {/* 5. Payment Method (KlikQRIS) */}
           <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-[#303841]">
               5. Metode Pembayaran
@@ -315,11 +457,7 @@ function CheckoutContent() {
               {PAYMENT_METHODS.map((pm) => (
                 <label
                   key={pm.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${
-                    paymentMethod === pm.id
-                      ? "border-[#FF5722] bg-[#EFE8DD]/60"
-                      : "border-[#303841]/15 hover:border-[#76ABAE]"
-                  }`}
+                  className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-[#FF5722] bg-[#EFE8DD]/60 p-4 transition"
                 >
                   <input
                     type="radio"
@@ -328,9 +466,17 @@ function CheckoutContent() {
                     onChange={() => setPaymentMethod(pm.id)}
                     className="mt-1 accent-[#FF5722]"
                   />
-                  <div>
-                    <p className="text-sm font-bold text-[#303841]">{pm.label}</p>
-                    <p className="text-xs text-[#303841]/65">{pm.detail}</p>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <QrCode className="h-4 w-4 text-[#FF5722]" />
+                      <p className="text-sm font-bold text-[#303841]">
+                        {pm.label}
+                      </p>
+                      <span className="rounded-full bg-[#76ABAE]/25 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#303841]">
+                        Otomatis
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#303841]/70">{pm.detail}</p>
                   </div>
                 </label>
               ))}
@@ -389,20 +535,267 @@ function CheckoutContent() {
               disabled={processing}
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5722] py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#E64A19] disabled:opacity-60"
             >
+              <QrCode className="h-4 w-4" />
               <span>
                 {processing
-                  ? "Mengaktifkan Template..."
-                  : "Klaim & Buka Editor Undangan"}
+                  ? "Membuat Barcode QRIS..."
+                  : "Bayar Sekarang dengan KlikQRIS"}
               </span>
             </button>
 
             <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-[#303841]/55">
               <ShieldCheck className="h-4 w-4 text-[#76ABAE]" />
-              <span>Template otomatis tersimpan di akun browser Anda</span>
+              <span>Barcode QRIS dinamis terhubung langsung ke KlikQRIS</span>
             </p>
           </div>
         </div>
       </form>
+
+      {/* KlikQRIS Barcode Payment Modal */}
+      {activeOrder && (
+        <div
+          className="fixed inset-0 z-[9999] overflow-y-auto bg-[#303841]/85 p-3 backdrop-blur-md sm:p-6"
+          onClick={() => {
+            if (activeOrder.status === "SUCCESS") setActiveOrder(null);
+          }}
+        >
+          <div className="flex min-h-full items-start justify-center py-2 sm:items-center">
+            <div
+              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#76ABAE]/40 bg-white shadow-2xl animate-slideUp"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between bg-[#303841] px-5 py-4 text-[#EFE8DD]">
+                <div className="flex items-center gap-2">
+                  <QrCode className="h-5 w-5 text-[#76ABAE]" />
+                  <div>
+                    <h3 className="text-base font-bold">Pembayaran KlikQRIS</h3>
+                    <p className="text-[11px] text-[#76ABAE]">
+                      Order ID: {activeOrder.orderId}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveOrder(null)}
+                  aria-label="Tutup pembayaran"
+                  className="rounded-full bg-white/15 p-2 transition hover:bg-[#FF5722]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="p-5 text-center sm:p-6">
+                {activeOrder.status === "SUCCESS" ? (
+                  <div className="py-4 animate-fadeIn">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#76ABAE] text-white">
+                      <CheckCircle2 className="h-9 w-9" />
+                    </div>
+                    <h4 className="mt-4 font-editorial text-2xl font-bold text-[#303841]">
+                      Pembayaran Berhasil!
+                    </h4>
+                    <p className="mt-2 text-sm text-[#303841]/75">
+                      Template <strong>{activeOrder.templateName}</strong> telah
+                      aktif di akun <strong>Undangan Saya</strong> dan tercatat di
+                      laporan penjualan.
+                    </p>
+
+                    <div className="mt-6 flex flex-col gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push(
+                            claimedInvitationId
+                              ? `/my-invitations/${claimedInvitationId}`
+                              : "/my-invitations"
+                          )
+                        }
+                        className="w-full rounded-full bg-[#FF5722] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#E64A19]"
+                      >
+                        Buka Editor Undangan Sekarang
+                      </button>
+                      <Link
+                        href="/my-invitations"
+                        className="w-full rounded-full border border-[#303841]/25 py-3 text-xs font-semibold text-[#303841] hover:bg-[#EFE8DD]"
+                      >
+                        Lihat Semua Undangan Saya
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="rounded-2xl border border-[#303841]/10 bg-[#EFE8DD]/60 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#303841]/65">
+                        Total Tagihan QRIS
+                      </p>
+                      <div className="mt-1 flex items-center justify-center gap-2">
+                        <p className="text-2xl font-extrabold text-[#FF5722] sm:text-3xl">
+                          {formatRupiah(activeOrder.totalAmount)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(
+                                String(activeOrder.totalAmount)
+                              );
+                              setCopiedNominal(true);
+                              setTimeout(() => setCopiedNominal(false), 1800);
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          title="Salin nominal transfer"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#303841]/20 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#303841] hover:border-[#76ABAE]"
+                        >
+                          {copiedNominal ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#76ABAE]" />
+                              <span>Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3 text-[#76ABAE]" />
+                              <span>Salin</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      {activeOrder.amountUniq > 0 && (
+                        <p className="mt-1 text-[11px] text-[#303841]/70">
+                          (Termasuk kode unik Rp {activeOrder.amountUniq})
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Barcode QRIS Display */}
+                    <div className="mx-auto mt-5 flex w-full max-w-[290px] flex-col items-center rounded-2xl border-2 border-[#303841]/15 bg-white p-4 shadow-sm">
+                      <div className="mb-2 flex w-full items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#303841]">
+                        <span>QRIS Nasional</span>
+                        <span className="text-[#FF5722]">
+                          {activeOrder.merchantName || "KlikQRIS"}
+                        </span>
+                      </div>
+                      {(() => {
+                        const primarySrc =
+                          activeOrder.qrisImage || activeOrder.qrisUrl || "";
+                        const fallbackSrc =
+                          activeOrder.qrisUrl &&
+                          activeOrder.qrisUrl !== primarySrc
+                            ? activeOrder.qrisUrl
+                            : "";
+                        const activeSrc =
+                          useSecondaryQr && fallbackSrc
+                            ? fallbackSrc
+                            : primarySrc;
+
+                        if (!activeSrc) {
+                          return (
+                            <div className="flex h-56 w-56 items-center justify-center rounded-lg bg-[#EFE8DD] text-xs text-[#303841]/60">
+                              Barcode QRIS tidak tersedia
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <img
+                            src={activeSrc}
+                            alt={`Barcode Pembayaran ${activeOrder.orderId}`}
+                            onError={() => {
+                              if (!useSecondaryQr && fallbackSrc) {
+                                setUseSecondaryQr(true);
+                              }
+                            }}
+                            className="h-56 w-56 rounded-lg bg-white object-contain p-1 sm:h-60 sm:w-60"
+                          />
+                        );
+                      })()}
+                      <p className="mt-2 text-[11px] text-[#303841]/65">
+                        Scan menggunakan GoPay, OVO, DANA, ShopeePay, atau m-Banking
+                      </p>
+                      {activeOrder.expiredAt && (
+                        <p className="mt-1 text-[10px] font-medium text-[#303841]/55">
+                          Berlaku hingga:{" "}
+                          {new Date(activeOrder.expiredAt).toLocaleString(
+                            "id-ID",
+                            { dateStyle: "short", timeStyle: "short" }
+                          )}
+                        </p>
+                      )}
+                    </div>
+
+                    {activeOrder.gatewayMode === "fallback" && (
+                      <div className="mt-4 rounded-xl border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-3.5 py-2.5 text-left text-xs text-[#303841]">
+                        <p className="font-semibold">Info Gateway KlikQRIS:</p>
+                        <p className="mt-0.5 text-[#303841]/80">
+                          {activeOrder.gatewayMessage}
+                        </p>
+                      </div>
+                    )}
+
+                    {statusMessage && (
+                      <p className="mt-3 rounded-xl bg-[#EFE8DD] px-3 py-2 text-xs font-medium text-[#303841]">
+                        {statusMessage}
+                      </p>
+                    )}
+
+                    <div className="mt-5 flex flex-col gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => checkPaymentStatus(false)}
+                        disabled={checkingStatus}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#303841] py-3 text-xs font-semibold text-[#EFE8DD] transition hover:bg-[#242B33] disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          className={`h-4 w-4 text-[#76ABAE] ${
+                            checkingStatus ? "animate-spin" : ""
+                          }`}
+                        />
+                        <span>
+                          {checkingStatus
+                            ? "Mengecek Status..."
+                            : "Cek Status Pembayaran"}
+                        </span>
+                      </button>
+
+                      {(activeOrder.qrisUrl || activeOrder.qrisImage) && (
+                        <a
+                          href={activeOrder.qrisImage || activeOrder.qrisUrl}
+                          download={`qris-${activeOrder.orderId}.png`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#303841]/25 py-2.5 text-xs font-semibold text-[#303841] hover:bg-[#EFE8DD]"
+                        >
+                          <Download className="h-3.5 w-3.5 text-[#76ABAE]" />
+                          <span>Unduh Gambar QRIS</span>
+                        </a>
+                      )}
+
+                      {activeOrder.gatewayMode === "fallback" && (
+                        <button
+                          type="button"
+                          onClick={handleSimulateSuccess}
+                          disabled={checkingStatus}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5722] py-3 text-xs font-semibold text-white shadow hover:bg-[#E64A19] disabled:opacity-60"
+                        >
+                          <Check className="h-4 w-4" />
+                          <span>Simulasikan Bayar Berhasil (Mode Offline)</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#303841]/60">
+                      <Clock className="h-3.5 w-3.5 text-[#76ABAE]" />
+                      <span>
+                        Status diperbarui otomatis setiap 5 detik setelah transfer
+                      </span>
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

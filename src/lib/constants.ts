@@ -140,19 +140,10 @@ export const TEMPLATES: TemplateItem[] = [
 
 export const PAYMENT_METHODS = [
   {
-    id: "qris",
-    label: "QRIS Instan (GoPay / OVO / DANA / ShopeePay)",
-    detail: "Aktivasi langsung otomatis ke akun Undangan Saya",
-  },
-  {
-    id: "bca",
-    label: "Transfer Bank BCA",
-    detail: "1234-5678-90 a.n. Undangan Digital Studio",
-  },
-  {
-    id: "mandiri",
-    label: "Transfer Bank Mandiri",
-    detail: "0987-6543-21 a.n. Undangan Digital Studio",
+    id: "klikqris",
+    label: "KlikQRIS — Scan Barcode QRIS Dinamis",
+    detail:
+      "Mendukung GoPay, OVO, DANA, ShopeePay, LinkAja, BCA Mobile, Mandiri Livin', BRI, & seluruh e-wallet / m-banking Indonesia.",
   },
 ];
 

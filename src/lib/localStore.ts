@@ -4,6 +4,8 @@ import { createDefaultInvitationConfig, TEMPLATES } from "./constants";
 import type {
   InvitationConfig,
   LocalUser,
+  OrderRecord,
+  OrderStatus,
   RsvpEntry,
   SessionUser,
   TemplateItem,
@@ -12,10 +14,14 @@ import type {
 const USERS_KEY = "ud_local_users_v1";
 const SESSION_KEY = "ud_local_session_v1";
 const INVITATIONS_KEY = "ud_local_invitations_v1";
+const ORDERS_KEY = "ud_local_orders_v1";
+const ADMIN_SESSION_KEY = "ud_superadmin_session_v1";
 const RSVP_PREFIX = "ud_local_rsvp_v1_";
 
 export const DEMO_USER_EMAIL = "demo@undangandigital.id";
 export const DEMO_USER_PASS = "Demo123!";
+export const ADMIN_DEMO_EMAIL = "acyandika2@gmail.com";
+export const ADMIN_DEMO_PASS = "Andidika26!";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -265,4 +271,66 @@ export function addRsvpEntry(
   const next = [newEntry, ...current];
   writeJson(`${RSVP_PREFIX}${invitationKey}`, next);
   return next;
+}
+
+export function getLocalOrders(): OrderRecord[] {
+  return readJson<OrderRecord[]>(ORDERS_KEY, []);
+}
+
+export function upsertLocalOrder(order: OrderRecord): void {
+  const current = getLocalOrders();
+  const idx = current.findIndex((o) => o.orderId === order.orderId);
+  if (idx >= 0) {
+    current[idx] = { ...current[idx], ...order };
+  } else {
+    current.unshift(order);
+  }
+  writeJson(ORDERS_KEY, current);
+  emitChange("ud-orders-change");
+}
+
+export function updateLocalOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+  paidAt?: string | null
+): void {
+  const current = getLocalOrders();
+  const idx = current.findIndex((o) => o.orderId === orderId);
+  if (idx === -1) return;
+  const now = new Date().toISOString();
+  current[idx] = {
+    ...current[idx],
+    status,
+    paidAt:
+      status === "SUCCESS"
+        ? paidAt || current[idx].paidAt || now
+        : current[idx].paidAt,
+    updatedAt: now,
+  };
+  writeJson(ORDERS_KEY, current);
+  emitChange("ud-orders-change");
+}
+
+export function getAdminSession(): { email: string; name: string } | null {
+  return readJson<{ email: string; name: string } | null>(ADMIN_SESSION_KEY, null);
+}
+
+export function loginSuperadmin(
+  emailInput: string,
+  passwordInput: string
+): { ok: true } | { ok: false; error: string } {
+  const email = emailInput.trim().toLowerCase();
+  if (email === ADMIN_DEMO_EMAIL && passwordInput === ADMIN_DEMO_PASS) {
+    writeJson(ADMIN_SESSION_KEY, {
+      email: ADMIN_DEMO_EMAIL,
+      name: "Superadmin Undangan Digital",
+    });
+    return { ok: true };
+  }
+  return { ok: false, error: "Kredensial Superadmin tidak valid." };
+}
+
+export function logoutSuperadmin(): void {
+  if (!isBrowser()) return;
+  window.localStorage.removeItem(ADMIN_SESSION_KEY);
 }

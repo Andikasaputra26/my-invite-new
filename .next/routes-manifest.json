@@ -58,10 +58,46 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
+      "page": "/admin",
+      "regex": "^/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin(?:/)?$"
+    },
+    {
       "page": "/api/chat",
       "regex": "^/api/chat(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/chat(?:/)?$"
+    },
+    {
+      "page": "/api/orders",
+      "regex": "^/api/orders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/orders(?:/)?$"
+    },
+    {
+      "page": "/api/payment/klikqris/create",
+      "regex": "^/api/payment/klikqris/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/payment/klikqris/create(?:/)?$"
+    },
+    {
+      "page": "/api/payment/klikqris/status",
+      "regex": "^/api/payment/klikqris/status(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/payment/klikqris/status(?:/)?$"
+    },
+    {
+      "page": "/api/payment/klikqris/transactions",
+      "regex": "^/api/payment/klikqris/transactions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/payment/klikqris/transactions(?:/)?$"
+    },
+    {
+      "page": "/api/payment/klikqris/webhook",
+      "regex": "^/api/payment/klikqris/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/payment/klikqris/webhook(?:/)?$"
     },
     {
       "page": "/checkout",

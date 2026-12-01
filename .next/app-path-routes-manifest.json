@@ -1,14 +1,20 @@
 {
+  "/api/chat/route": "/api/chat",
+  "/api/orders/route": "/api/orders",
+  "/api/payment/klikqris/create/route": "/api/payment/klikqris/create",
+  "/api/payment/klikqris/status/route": "/api/payment/klikqris/status",
+  "/api/payment/klikqris/transactions/route": "/api/payment/klikqris/transactions",
+  "/api/payment/klikqris/webhook/route": "/api/payment/klikqris/webhook",
+  "/favicon.ico/route": "/favicon.ico",
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
-  "/api/chat/route": "/api/chat",
+  "/admin/page": "/admin",
   "/checkout/page": "/checkout",
-  "/favicon.ico/route": "/favicon.ico",
-  "/invitation/page": "/invitation",
   "/login/page": "/login",
   "/my-invitations/[id]/page": "/my-invitations/[id]",
   "/my-invitations/page": "/my-invitations",
   "/page": "/",
   "/templates/page": "/templates",
-  "/u/[data]/page": "/u/[data]"
+  "/u/[data]/page": "/u/[data]",
+  "/invitation/page": "/invitation"
 }

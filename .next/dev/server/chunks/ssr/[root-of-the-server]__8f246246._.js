@@ -162,19 +162,9 @@ const TEMPLATES = [
 ];
 const PAYMENT_METHODS = [
     {
-        id: "qris",
-        label: "QRIS Instan (GoPay / OVO / DANA / ShopeePay)",
-        detail: "Aktivasi langsung otomatis ke akun Undangan Saya"
-    },
-    {
-        id: "bca",
-        label: "Transfer Bank BCA",
-        detail: "1234-5678-90 a.n. Undangan Digital Studio"
-    },
-    {
-        id: "mandiri",
-        label: "Transfer Bank Mandiri",
-        detail: "0987-6543-21 a.n. Undangan Digital Studio"
+        id: "klikqris",
+        label: "KlikQRIS — Scan Barcode QRIS Dinamis",
+        detail: "Mendukung GoPay, OVO, DANA, ShopeePay, LinkAja, BCA Mobile, Mandiri Livin', BRI, & seluruh e-wallet / m-banking Indonesia."
     }
 ];
 const MUSIC_TRACKS = [
@@ -375,6 +365,10 @@ function formatRupiah(amount) {
 "use strict";
 
 __turbopack_context__.s([
+    "ADMIN_DEMO_EMAIL",
+    ()=>ADMIN_DEMO_EMAIL,
+    "ADMIN_DEMO_PASS",
+    ()=>ADMIN_DEMO_PASS,
     "DEMO_USER_EMAIL",
     ()=>DEMO_USER_EMAIL,
     "DEMO_USER_PASS",
@@ -387,22 +381,34 @@ __turbopack_context__.s([
     ()=>deleteUserInvitation,
     "findLocalInvitationById",
     ()=>findLocalInvitationById,
+    "getAdminSession",
+    ()=>getAdminSession,
     "getCurrentSession",
     ()=>getCurrentSession,
     "getInvitationByIdForUser",
     ()=>getInvitationByIdForUser,
+    "getLocalOrders",
+    ()=>getLocalOrders,
     "getRsvpEntries",
     ()=>getRsvpEntries,
     "getUserInvitations",
     ()=>getUserInvitations,
     "loginLocalUser",
     ()=>loginLocalUser,
+    "loginSuperadmin",
+    ()=>loginSuperadmin,
     "logoutLocalSession",
     ()=>logoutLocalSession,
+    "logoutSuperadmin",
+    ()=>logoutSuperadmin,
     "registerLocalUser",
     ()=>registerLocalUser,
+    "updateLocalOrderStatus",
+    ()=>updateLocalOrderStatus,
     "updateUserInvitation",
-    ()=>updateUserInvitation
+    ()=>updateUserInvitation,
+    "upsertLocalOrder",
+    ()=>upsertLocalOrder
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$constants$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/constants.ts [app-ssr] (ecmascript)");
 "use client";
@@ -410,9 +416,13 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$constants$2e$t
 const USERS_KEY = "ud_local_users_v1";
 const SESSION_KEY = "ud_local_session_v1";
 const INVITATIONS_KEY = "ud_local_invitations_v1";
+const ORDERS_KEY = "ud_local_orders_v1";
+const ADMIN_SESSION_KEY = "ud_superadmin_session_v1";
 const RSVP_PREFIX = "ud_local_rsvp_v1_";
 const DEMO_USER_EMAIL = "demo@undangandigital.id";
 const DEMO_USER_PASS = "Demo123!";
+const ADMIN_DEMO_EMAIL = "acyandika2@gmail.com";
+const ADMIN_DEMO_PASS = "Andidika26!";
 function isBrowser() {
     return ("TURBOPACK compile-time value", "undefined") !== "undefined" && typeof window.localStorage !== "undefined";
 }
@@ -610,6 +620,61 @@ function addRsvpEntry(invitationKey, entry) {
     ];
     writeJson(`${RSVP_PREFIX}${invitationKey}`, next);
     return next;
+}
+function getLocalOrders() {
+    return readJson(ORDERS_KEY, []);
+}
+function upsertLocalOrder(order) {
+    const current = getLocalOrders();
+    const idx = current.findIndex((o)=>o.orderId === order.orderId);
+    if (idx >= 0) {
+        current[idx] = {
+            ...current[idx],
+            ...order
+        };
+    } else {
+        current.unshift(order);
+    }
+    writeJson(ORDERS_KEY, current);
+    emitChange("ud-orders-change");
+}
+function updateLocalOrderStatus(orderId, status, paidAt) {
+    const current = getLocalOrders();
+    const idx = current.findIndex((o)=>o.orderId === orderId);
+    if (idx === -1) return;
+    const now = new Date().toISOString();
+    current[idx] = {
+        ...current[idx],
+        status,
+        paidAt: status === "SUCCESS" ? paidAt || current[idx].paidAt || now : current[idx].paidAt,
+        updatedAt: now
+    };
+    writeJson(ORDERS_KEY, current);
+    emitChange("ud-orders-change");
+}
+function getAdminSession() {
+    return readJson(ADMIN_SESSION_KEY, null);
+}
+function loginSuperadmin(emailInput, passwordInput) {
+    const email = emailInput.trim().toLowerCase();
+    if (email === ADMIN_DEMO_EMAIL && passwordInput === ADMIN_DEMO_PASS) {
+        writeJson(ADMIN_SESSION_KEY, {
+            email: ADMIN_DEMO_EMAIL,
+            name: "Superadmin Undangan Digital"
+        });
+        return {
+            ok: true
+        };
+    }
+    return {
+        ok: false,
+        error: "Kredensial Superadmin tidak valid."
+    };
+}
+function logoutSuperadmin() {
+    if (!isBrowser()) return;
+    //TURBOPACK unreachable
+    ;
 }
 }),
 "[project]/src/components/Navbar.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
@@ -4520,6 +4585,21 @@ function Footer() {
                                             fileName: "[project]/src/components/Footer.tsx",
                                             lineNumber: 80,
                                             columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("li", {
+                                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                                                href: "/admin",
+                                                className: "hover:text-[#76ABAE]",
+                                                children: "Superadmin Laporan Penjualan"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/Footer.tsx",
+                                                lineNumber: 86,
+                                                columnNumber: 17
+                                            }, this)
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/Footer.tsx",
+                                            lineNumber: 85,
+                                            columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
@@ -4541,7 +4621,7 @@ function Footer() {
                                     children: "Hubungi Kami"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/Footer.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 94,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4554,20 +4634,20 @@ function Footer() {
                                                     className: "h-4 w-4 text-[#FF5722]"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/Footer.tsx",
-                                                    lineNumber: 94,
+                                                    lineNumber: 99,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: "+62 812-3456-7890 (WhatsApp)"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/Footer.tsx",
-                                                    lineNumber: 95,
+                                                    lineNumber: 100,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/Footer.tsx",
-                                            lineNumber: 93,
+                                            lineNumber: 98,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4577,26 +4657,26 @@ function Footer() {
                                                     className: "h-4 w-4 text-[#FF5722]"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/Footer.tsx",
-                                                    lineNumber: 98,
+                                                    lineNumber: 103,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: "halo@undangandigital.id"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/Footer.tsx",
-                                                    lineNumber: 99,
+                                                    lineNumber: 104,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/Footer.tsx",
-                                            lineNumber: 97,
+                                            lineNumber: 102,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/Footer.tsx",
-                                    lineNumber: 92,
+                                    lineNumber: 97,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4612,12 +4692,12 @@ function Footer() {
                                                 className: "h-4 w-4"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/Footer.tsx",
-                                                lineNumber: 110,
+                                                lineNumber: 115,
                                                 columnNumber: 17
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/Footer.tsx",
-                                            lineNumber: 103,
+                                            lineNumber: 108,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
@@ -4628,24 +4708,24 @@ function Footer() {
                                                 className: "h-4 w-4"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/Footer.tsx",
-                                                lineNumber: 117,
+                                                lineNumber: 122,
                                                 columnNumber: 17
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/Footer.tsx",
-                                            lineNumber: 112,
+                                            lineNumber: 117,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/Footer.tsx",
-                                    lineNumber: 102,
+                                    lineNumber: 107,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/Footer.tsx",
-                            lineNumber: 88,
+                            lineNumber: 93,
                             columnNumber: 11
                         }, this)
                     ]
@@ -4665,7 +4745,7 @@ function Footer() {
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/Footer.tsx",
-                            lineNumber: 124,
+                            lineNumber: 129,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4676,20 +4756,20 @@ function Footer() {
                                     className: "h-3.5 w-3.5 fill-[#FF5722] text-[#FF5722]"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/Footer.tsx",
-                                    lineNumber: 126,
+                                    lineNumber: 131,
                                     columnNumber: 27
                                 }, this),
                                 " untuk momen bahagia Anda"
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/Footer.tsx",
-                            lineNumber: 125,
+                            lineNumber: 130,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/Footer.tsx",
-                    lineNumber: 123,
+                    lineNumber: 128,
                     columnNumber: 9
                 }, this)
             ]

@@ -82,6 +82,11 @@ export default function Footer() {
                   Masuk / Daftar Akun
                 </Link>
               </li>
+              <li>
+                <Link href="/admin" className="hover:text-[#76ABAE]">
+                  Superadmin Laporan Penjualan
+                </Link>
+              </li>
             </ul>
           </div>
 

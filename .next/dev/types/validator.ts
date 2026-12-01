@@ -47,6 +47,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 }
 
 
+// Validate ../../../src/app/admin/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/admin">> = Specific
+  const handler = {} as typeof import("../../../src/app/admin/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../../src/app/checkout/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/checkout">> = Specific
@@ -123,6 +132,51 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/chat">> = Specific
   const handler = {} as typeof import("../../../src/app/api/chat/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/orders/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/orders">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/orders/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/payment/klikqris/create/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/payment/klikqris/create">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/payment/klikqris/create/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/payment/klikqris/status/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/payment/klikqris/status">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/payment/klikqris/status/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/payment/klikqris/transactions/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/payment/klikqris/transactions">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/payment/klikqris/transactions/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/api/payment/klikqris/webhook/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/payment/klikqris/webhook">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/payment/klikqris/webhook/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
