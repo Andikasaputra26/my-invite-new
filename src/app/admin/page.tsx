@@ -371,23 +371,9 @@ export default function SuperadminSalesPage() {
                 Masuk ke Laporan Penjualan
               </button>
             </form>
-
-            <div className="mt-6 rounded-2xl border border-[#76ABAE]/40 bg-[#EFE8DD]/70 p-4 text-center">
-              <p className="text-xs font-medium text-[#303841]/75">
-                Akses demo untuk tinjau laporan penjualan:
-              </p>
-              <button
-                type="button"
-                onClick={handleQuickAdminLogin}
-                className="mt-2.5 w-full rounded-full border border-[#76ABAE] bg-white px-4 py-2 text-xs font-semibold text-[#303841] transition hover:bg-[#76ABAE] hover:text-white"
-              >
-                Masuk Cepat Superadmin ({ADMIN_DEMO_EMAIL})
-              </button>
-            </div>
           </div>
         ) : (
           <>
-            {/* Header */}
             <div className="flex flex-col justify-between gap-4 border-b border-[#303841]/15 pb-6 lg:flex-row lg:items-end">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -396,18 +382,16 @@ export default function SuperadminSalesPage() {
                     Superadmin • Laporan Penjualan
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                      apiSource === "klikqris-api"
-                        ? "bg-[#76ABAE]/25 text-[#303841]"
-                        : "bg-white text-[#303841]/75 border border-[#303841]/15"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${apiSource === "klikqris-api"
+                      ? "bg-[#76ABAE]/25 text-[#303841]"
+                      : "bg-white text-[#303841]/75 border border-[#303841]/15"
+                      }`}
                   >
                     <span
-                      className={`h-2 w-2 rounded-full ${
-                        apiSource === "klikqris-api"
-                          ? "bg-emerald-500"
-                          : "bg-[#FF5722]"
-                      }`}
+                      className={`h-2 w-2 rounded-full ${apiSource === "klikqris-api"
+                        ? "bg-emerald-500"
+                        : "bg-[#FF5722]"
+                        }`}
                     />
                     {apiSource === "klikqris-api"
                       ? "Tersinkron KlikQRIS API"
@@ -436,9 +420,8 @@ export default function SuperadminSalesPage() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#303841]/25 bg-white px-4 py-2.5 text-xs font-semibold text-[#303841] hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
                 >
                   <RefreshCw
-                    className={`h-3.5 w-3.5 text-[#76ABAE] ${
-                      loadingOrders ? "animate-spin" : ""
-                    }`}
+                    className={`h-3.5 w-3.5 text-[#76ABAE] ${loadingOrders ? "animate-spin" : ""
+                      }`}
                   />
                   <span>Sinkronkan API Transaksi</span>
                 </button>
@@ -697,13 +680,12 @@ export default function SuperadminSalesPage() {
                         </td>
                         <td className="py-3.5 pr-4">
                           <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
-                              o.status === "SUCCESS"
-                                ? "bg-[#76ABAE]/25 text-[#303841]"
-                                : o.status === "PENDING"
+                            className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${o.status === "SUCCESS"
+                              ? "bg-[#76ABAE]/25 text-[#303841]"
+                              : o.status === "PENDING"
                                 ? "bg-[#FF5722]/15 text-[#FF5722]"
                                 : "bg-[#303841]/15 text-[#303841]/70"
-                            }`}
+                              }`}
                           >
                             {o.status}
                           </span>
