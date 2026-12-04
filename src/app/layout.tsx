@@ -5,6 +5,11 @@ export const metadata: Metadata = {
   title: "Undangan Digital — Marketplace Undangan Pernikahan Elegan",
   description:
     "Buat, kustomisasi, dan bagikan undangan pernikahan digital yang elegan, interaktif, dan responsif dengan mudah.",
+  icons: {
+    icon: [{ url: "/vercel.svg", type: "image/svg+xml" }],
+    shortcut: ["/vercel.svg"],
+    apple: [{ url: "/vercel.svg" }],
+  },
 };
 
 export default function RootLayout({

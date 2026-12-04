@@ -63,11 +63,10 @@ export default function PricingSection() {
           {PACKAGES.map((pkg) => (
             <div
               key={pkg.id}
-              className={`pricing-card relative flex flex-col justify-between rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 ${
-                pkg.popular
+              className={`pricing-card relative flex flex-col justify-between rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-1.5 ${pkg.popular
                   ? "border-[#FF5722] bg-white shadow-xl ring-2 ring-[#FF5722]/15"
                   : "border-[#303841]/10 bg-white/95 shadow-sm hover:border-[#76ABAE] hover:shadow-lg"
-              }`}
+                }`}
             >
               {pkg.popular && (
                 <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#FF5722] px-4 py-1 text-xs font-semibold text-white shadow-md">
@@ -106,11 +105,10 @@ export default function PricingSection() {
 
               <Link
                 href={`/checkout?template=${defaultTemplateByTier(pkg.name)}&package=${pkg.name}`}
-                className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-all ${
-                  pkg.popular
+                className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-all ${pkg.popular
                     ? "bg-[#FF5722] text-white shadow-md hover:bg-[#E64A19]"
                     : "border border-[#303841]/25 bg-[#EFE8DD]/60 text-[#303841] hover:border-[#76ABAE] hover:bg-[#76ABAE] hover:text-white"
-                }`}
+                  }`}
               >
                 Pilih Paket {pkg.name}
               </Link>
