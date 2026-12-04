@@ -15,7 +15,7 @@ export const PACKAGES: PackagePlan[] = [
     id: "Basic",
     name: "Basic",
     tagline: "Untuk perayaan hangat, ringkas, dan tetap berkelas",
-    price: 150000,
+    price: 39000,
     features: [
       "Akses penuh editor kustomisasi undangan",
       "Tautan undangan mandiri (/u/...) + parameter ?to=Tamu",
@@ -28,8 +28,8 @@ export const PACKAGES: PackagePlan[] = [
     id: "Standard",
     name: "Standard",
     tagline: "Pilihan favorit pasangan dengan cerita cinta & musik",
-    price: 250000,
-    originalPrice: 312500,
+    price: 75000,
+    originalPrice: 100000,
     popular: true,
     features: [
       "Semua fitur paket Basic",
@@ -43,8 +43,8 @@ export const PACKAGES: PackagePlan[] = [
     id: "Premium",
     name: "Premium",
     tagline: "Paket lengkap dengan amplop digital & tema eksklusif",
-    price: 350000,
-    originalPrice: 437500,
+    price: 149000,
+    originalPrice: 200000,
     features: [
       "Semua fitur paket Standard",
       "Amplop digital (rekening bank & e-wallet)",
