@@ -66,7 +66,7 @@ export default function TemplatesCatalogPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#76ABAE]">
+            <span className="mr-1 inline-flex items-center gap- text-xs font-semibold text-[#76ABAE]">
               <Filter className="h-3.5 w-3.5" />
               Filter Paket:
             </span>
@@ -75,11 +75,10 @@ export default function TemplatesCatalogPage() {
                 key={tier}
                 type="button"
                 onClick={() => setSelectedTier(tier)}
-                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
-                  selectedTier === tier
-                    ? "bg-[#FF5722] text-white shadow-md"
-                    : "border border-[#76ABAE]/40 bg-white/10 text-[#EFE8DD] hover:bg-[#76ABAE]/20"
-                }`}
+                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${selectedTier === tier
+                  ? "bg-[#FF5722] text-white shadow-md"
+                  : "border border-[#76ABAE]/40 bg-white/10 text-[#EFE8DD] hover:bg-[#76ABAE]/20"
+                  }`}
               >
                 {tier}
               </button>
@@ -89,7 +88,7 @@ export default function TemplatesCatalogPage() {
       </section>
 
       <section ref={gridRef} className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {filtered.map((tpl) => (
             <div
               key={tpl.id}
