@@ -35,7 +35,7 @@ const FONT_OPTIONS: { id: LettraFontStyle; label: string }[] = [
 
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
-  const [coupleText, setCoupleText] = useState("Arga & Kinanti");
+  const [coupleText, setCoupleText] = useState("");
   const [effectMode, setEffectMode] = useState<LettraEffectMode>("ripple");
   const [fontStyle, setFontStyle] = useState<LettraFontStyle>("serif");
 
@@ -130,11 +130,6 @@ export default function HeroSection() {
 
       <div className="hero-inner relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="text-center lg:col-span-6 lg:text-left">
-          <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#76ABAE]/40 bg-[#303841]/90 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EFE8DD]">
-            <span className="h-2 w-2 rounded-full bg-[#FF5722]" />
-            <span>Interactive 3D Type · Undangan Digital</span>
-          </div>
-
           <h1 className="hero-stagger mt-6 font-editorial text-4xl font-bold leading-[1.08] tracking-tight text-[#EFE8DD] sm:text-5xl lg:text-6xl">
             Abadikan Momen Suci dalam{" "}
             <span className="text-[#76ABAE]">Undangan Elegan</span>
@@ -185,7 +180,6 @@ export default function HeroSection() {
             <div className="mb-1 flex items-center justify-between px-2 font-mono text-[11px] text-[#76ABAE]">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#FF5722]" />
-                <span>3D LEAF · FROM EVERY ANGLE</span>
               </div>
               <span className="text-[#EFE8DD]/70">GESER / DRAG &amp; SCROLL</span>
             </div>
@@ -211,7 +205,6 @@ export default function HeroSection() {
                   maxLength={28}
                   value={coupleText}
                   onChange={(e) => setCoupleText(e.target.value)}
-                  placeholder="Contoh: Arga & Kinanti"
                   className="w-full rounded-xl border border-[#76ABAE]/30 bg-[#303841]/80 px-3 py-1.5 text-sm font-medium text-[#EFE8DD] placeholder:text-[#EFE8DD]/40 focus:border-[#FF5722] focus:outline-none"
                 />
               </div>

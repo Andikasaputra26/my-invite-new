@@ -97,16 +97,16 @@ export default function Footer() {
             <div className="mt-4 space-y-2.5 text-sm text-[#EFE8DD]/75">
               <p className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-[#FF5722]" />
-                <span>+62 812-3456-7890 (WhatsApp)</span>
+                <span>+62 856 4967 4093 (WhatsApp)</span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-[#FF5722]" />
-                <span>halo@undangandigital.id</span>
+                <span>acyandika2@gmail.com</span>
               </p>
             </div>
             <div className="mt-5 flex items-center gap-3">
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/andiiikasptra/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
@@ -115,7 +115,7 @@ export default function Footer() {
                 <Instagram className="h-4 w-4" />
               </a>
               <Link
-                href="/templates"
+                href="https://andikasptra.vercel.app/"
                 aria-label="Katalog Online"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#76ABAE]/40 text-[#EFE8DD] transition hover:border-[#FF5722] hover:bg-[#FF5722] hover:text-white"
               >
