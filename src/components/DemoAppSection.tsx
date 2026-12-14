@@ -5,7 +5,7 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { Eye, X, ExternalLink, Smartphone, Check } from "lucide-react";
-import { formatRupiah, TEMPLATES } from "@/lib/constants";
+import { TEMPLATES } from "@/lib/constants";
 import type { TemplateItem } from "@/lib/types";
 
 export default function DemoAppSection() {
@@ -125,9 +125,6 @@ export default function DemoAppSection() {
                     <p className="line-clamp-2 text-sm leading-relaxed text-[#303841]/75">
                       {tpl.description}
                     </p>
-                    <p className="mt-3 text-lg font-bold text-[#FF5722]">
-                      {formatRupiah(tpl.price)}
-                    </p>
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-2.5">
@@ -193,7 +190,7 @@ export default function DemoAppSection() {
                       {selectedTemplate.name}
                     </h3>
                     <p className="mt-1 text-sm font-semibold text-[#FF5722]">
-                      {selectedTemplate.category} • {formatRupiah(selectedTemplate.price)}
+                      {selectedTemplate.category} • Paket {selectedTemplate.packageTier}
                     </p>
                   </div>
 

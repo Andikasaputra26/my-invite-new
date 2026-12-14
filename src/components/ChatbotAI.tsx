@@ -15,17 +15,17 @@ const knowledgeBase = [
     keywords: ["paket", "harga", "biaya", "price", "pricing"],
     response: `Kami menyediakan 3 paket undangan digital:
 
-1. Basic — Rp 150.000
+1. Paket Basic — Rp 39.000
 - Editor kustomisasi mandiri & tautan tamu (?to=Nama)
 - Detail Akad & Resepsi + countdown + Google Maps
 - Galeri foto & buku tamu RSVP
 
-2. Standard — Rp 250.000 (Populer)
+2. Paket Standard — Rp 75.000 (Populer)
 - Semua fitur Basic
 - Timeline kisah cinta (Love Story)
 - Musik latar & pengelola daftar tamu WhatsApp
 
-3. Premium — Rp 350.000
+3. Paket Premium — Rp 149.000
 - Semua fitur Standard
 - Amplop digital (rekening bank & e-wallet)
 - 4 tema premium siap pakai & dukungan prioritas`,
@@ -33,10 +33,10 @@ const knowledgeBase = [
   {
     keywords: ["tema", "template", "desain", "desainnya"],
     response: `Tersedia 4 tema kurasi di Katalog (/templates):
-- Ivory Champagne (Luxury Minimalist — Rp 250.000)
-- Obsidian Noir (Modern Editorial — Rp 350.000)
-- Botanical Blush (Romantic Floral — Rp 150.000)
-- Royal Heritage Gold (Classic Timeless — Rp 350.000)`,
+- Ivory Champagne (Luxury Minimalist — Paket Standard)
+- Obsidian Noir (Modern Editorial — Paket Premium)
+- Botanical Blush (Romantic Floral — Paket Basic)
+- Royal Heritage Gold (Classic Timeless — Paket Premium)`,
   },
   {
     keywords: ["bayar", "qris", "klikqris", "pembayaran", "checkout"],

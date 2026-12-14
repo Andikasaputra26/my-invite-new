@@ -32,7 +32,7 @@ ${PACKAGES.map(
 - Daftar Tema Template Tersedia:
 ${TEMPLATES.map(
   (t) =>
-    `  * ${t.name} (${t.category}, Paket ${t.packageTier}, Rp ${t.price.toLocaleString("id-ID")}): ${t.description}`
+    `  * ${t.name} (${t.category}, Paket ${t.packageTier}): ${t.description}`
 ).join("\n")}
 - Musik Latar Tersedia: Romantic Piano Serenade, Acoustic Morning Breeze, Classical Strings Prelude, Garden Harp Reverie.
 - Kontak Resmi: WhatsApp +62 812-3456-7890 | Email: halo@undangandigital.id.

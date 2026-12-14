@@ -26,7 +26,6 @@ export interface TemplateItem {
   category: string;
   description: string;
   previewImage: string;
-  price: number;
   packageTier: PackageTier;
   features: string[];
   badge?: string;

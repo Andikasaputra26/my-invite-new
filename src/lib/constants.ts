@@ -66,7 +66,6 @@ export const TEMPLATES: TemplateItem[] = [
       "Nuansa ivory champagne dengan aksen rose gold yang lembut, tipografi editorial kaligrafi, dan kartu profil elegan.",
     previewImage:
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
-    price: 250000,
     packageTier: "Standard",
     badge: "Terlaris",
     features: [
@@ -86,7 +85,6 @@ export const TEMPLATES: TemplateItem[] = [
       "Estetika monokrom kontemporer dengan kontras tajam, tipografi bersih, dan layout grid berkarakter majalah.",
     previewImage:
       "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
-    price: 350000,
     packageTier: "Premium",
     badge: "Eksklusif",
     features: [
@@ -106,7 +104,6 @@ export const TEMPLATES: TemplateItem[] = [
       "Sentuhan kelopak bunga pastel romantis yang hangat dan manis, ideal untuk konsep garden party atau akad intim.",
     previewImage:
       "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
-    price: 150000,
     packageTier: "Basic",
     badge: "Favorit",
     features: [
@@ -126,7 +123,6 @@ export const TEMPLATES: TemplateItem[] = [
       "Gaya klasik berbingkai emas hangat dengan nuansa sakral yang tak lekang oleh waktu untuk momen agung Anda.",
     previewImage:
       "https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80",
-    price: 350000,
     packageTier: "Premium",
     badge: "Premium",
     features: [

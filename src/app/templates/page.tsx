@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { formatRupiah, TEMPLATES } from "@/lib/constants";
+import { TEMPLATES } from "@/lib/constants";
 import { Check, Eye, Filter } from "lucide-react";
 
 export default function TemplatesCatalogPage() {
@@ -136,8 +136,8 @@ export default function TemplatesCatalogPage() {
                 </div>
 
                 <div className="mt-6 flex flex-col gap-3 border-t border-[#303841]/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xl font-extrabold text-[#FF5722]">
-                    {formatRupiah(tpl.price)}
+                  <p className="text-sm font-bold text-[#303841]">
+                    Paket {tpl.packageTier}
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
