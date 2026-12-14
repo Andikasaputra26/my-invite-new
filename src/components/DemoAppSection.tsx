@@ -5,7 +5,7 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { Eye, X, ExternalLink, Smartphone, Check } from "lucide-react";
-import { TEMPLATES } from "@/lib/constants";
+import { formatRupiah, getPackageByTier, TEMPLATES } from "@/lib/constants";
 import type { TemplateItem } from "@/lib/types";
 
 export default function DemoAppSection() {
@@ -86,7 +86,9 @@ export default function DemoAppSection() {
           </div>
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {TEMPLATES.map((tpl) => (
+            {TEMPLATES.map((tpl) => {
+              const pkg = getPackageByTier(tpl.packageTier);
+              return (
               <div
                 key={tpl.id}
                 className="demo-card group flex flex-col overflow-hidden rounded-3xl border border-[#303841]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#76ABAE]/50 hover:shadow-xl"
@@ -127,24 +129,38 @@ export default function DemoAppSection() {
                     </p>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => openPreview(tpl)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#303841]/20 bg-[#EFE8DD]/60 px-3 py-2.5 text-xs font-semibold text-[#303841] transition hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
-                    >
-                      <Eye className="h-3.5 w-3.5 text-[#76ABAE]" />
-                      <span>Preview</span>
-                    </button>
-                    <Link
-                      href={`/checkout?template=${tpl.slug}`}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5722] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#E64A19]"
-                    >
-                      <span>Pilih Tema</span>
-                    </Link>
+                  <div>
+                    <div className="mt-4 flex flex-wrap items-baseline gap-2">
+                      <span className="text-lg font-extrabold text-[#FF5722]">
+                        {formatRupiah(pkg.price)}
+                      </span>
+                      {pkg.originalPrice && (
+                        <span className="text-xs text-[#303841]/45 line-through">
+                          {formatRupiah(pkg.originalPrice)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                      <button
+                        onClick={() => openPreview(tpl)}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#303841]/20 bg-[#EFE8DD]/60 px-3 py-2.5 text-xs font-semibold text-[#303841] transition hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
+                      >
+                        <Eye className="h-3.5 w-3.5 text-[#76ABAE]" />
+                        <span>Preview</span>
+                      </button>
+                      <Link
+                        href={`/checkout?template=${tpl.slug}&package=${tpl.packageTier}`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FF5722] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#E64A19]"
+                      >
+                        <span>Pilih Tema</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-12 text-center">
@@ -190,7 +206,8 @@ export default function DemoAppSection() {
                       {selectedTemplate.name}
                     </h3>
                     <p className="mt-1 text-sm font-semibold text-[#FF5722]">
-                      {selectedTemplate.category} • Paket {selectedTemplate.packageTier}
+                      {selectedTemplate.category} • Paket {selectedTemplate.packageTier} •{" "}
+                      {formatRupiah(getPackageByTier(selectedTemplate.packageTier).price)}
                     </p>
                   </div>
 
@@ -211,7 +228,7 @@ export default function DemoAppSection() {
 
                   <div className="flex flex-col gap-3 pt-2 sm:flex-row lg:flex-col">
                     <Link
-                      href={`/checkout?template=${selectedTemplate.slug}`}
+                      href={`/checkout?template=${selectedTemplate.slug}&package=${selectedTemplate.packageTier}`}
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5722] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#E64A19]"
                     >
                       <span>Gunakan &amp; Kustomisasi Tema Ini</span>

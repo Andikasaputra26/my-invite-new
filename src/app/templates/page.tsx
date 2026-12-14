@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { TEMPLATES } from "@/lib/constants";
+import { formatRupiah, getPackageByTier, TEMPLATES } from "@/lib/constants";
 import { Check, Eye, Filter } from "lucide-react";
 
 export default function TemplatesCatalogPage() {
@@ -89,7 +89,9 @@ export default function TemplatesCatalogPage() {
 
       <section ref={gridRef} className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-2">
-          {filtered.map((tpl) => (
+          {filtered.map((tpl) => {
+            const pkg = getPackageByTier(tpl.packageTier);
+            return (
             <div
               key={tpl.id}
               className="catalog-card group flex flex-col overflow-hidden rounded-3xl border border-[#303841]/10 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#76ABAE] hover:shadow-xl sm:flex-row"
@@ -136,9 +138,16 @@ export default function TemplatesCatalogPage() {
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#303841]/10 pt-4">
-                  <p className="whitespace-nowrap text-sm font-bold text-[#303841]">
-                    Paket {tpl.packageTier}
-                  </p>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="whitespace-nowrap text-lg font-extrabold text-[#FF5722]">
+                      {formatRupiah(pkg.price)}
+                    </span>
+                    {pkg.originalPrice && (
+                      <span className="whitespace-nowrap text-xs text-[#303841]/45 line-through">
+                        {formatRupiah(pkg.originalPrice)}
+                      </span>
+                    )}
+                  </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
@@ -149,7 +158,7 @@ export default function TemplatesCatalogPage() {
                       <span>Preview</span>
                     </Link>
                     <Link
-                      href={`/checkout?template=${tpl.slug}`}
+                      href={`/checkout?template=${tpl.slug}&package=${tpl.packageTier}`}
                       className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#FF5722] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#E64A19]"
                     >
                       <span>Gunakan Tema</span>
@@ -158,7 +167,8 @@ export default function TemplatesCatalogPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

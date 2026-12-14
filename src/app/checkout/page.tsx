@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {
   formatRupiah,
+  getPackageByTier,
   PACKAGES,
   PAYMENT_METHODS,
   TEMPLATES,
@@ -85,8 +86,7 @@ function CheckoutContent() {
 
   const activeTemplate =
     TEMPLATES.find((t) => t.id === selectedTemplateId) || TEMPLATES[0];
-  const activePackage =
-    PACKAGES.find((p) => p.id === selectedPackage) || PACKAGES[1];
+  const activePackage = getPackageByTier(selectedPackage);
 
   const finalizeOrderSuccess = useCallback(
     (order: OrderRecord, userId: string) => {
@@ -292,11 +292,16 @@ function CheckoutContent() {
           <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-[#303841]">1. Tema Undangan</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {TEMPLATES.map((tpl) => (
+              {TEMPLATES.map((tpl) => {
+                const tplPkg = getPackageByTier(tpl.packageTier);
+                return (
                 <button
                   key={tpl.id}
                   type="button"
-                  onClick={() => setSelectedTemplateId(tpl.id)}
+                  onClick={() => {
+                    setSelectedTemplateId(tpl.id);
+                    setSelectedPackage(tpl.packageTier);
+                  }}
                   className={`flex items-center gap-3.5 rounded-2xl border-2 p-3 text-left transition ${
                     selectedTemplateId === tpl.id
                       ? "border-[#FF5722] bg-[#EFE8DD]/70"
@@ -310,10 +315,16 @@ function CheckoutContent() {
                   />
                   <div className="min-w-0">
                     <p className="truncate font-bold text-[#303841]">{tpl.name}</p>
-                    <p className="text-xs text-[#303841]/60">{tpl.category}</p>
+                    <p className="text-xs text-[#303841]/60">
+                      {tpl.category} • {tpl.packageTier}
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#FF5722]">
+                      {formatRupiah(tplPkg.price)}
+                    </p>
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 

@@ -436,6 +436,10 @@ export function getPackagePermissions(tier?: PackageTier): PackagePermissions {
   }
 }
 
+export function getPackageByTier(tier: PackageTier): PackagePlan {
+  return PACKAGES.find((p) => p.id === tier) || PACKAGES[1];
+}
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
