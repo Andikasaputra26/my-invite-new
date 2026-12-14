@@ -249,43 +249,45 @@ export function BotanicalRoseLilyCluster({
   return (
     <svg
       viewBox="0 0 220 180"
-      className={`pointer-events-none ${flip ? "-scale-x-100" : ""} ${className}`}
+      className={`pointer-events-none ${className}`}
       fill="none"
     >
-      {/* Olive-sage foliage leaves */}
-      <g fill="#869267" fillOpacity="0.88">
-        <ellipse cx="44" cy="96" rx="22" ry="9" transform="rotate(-55 44 96)" />
-        <ellipse cx="76" cy="112" rx="20" ry="8" transform="rotate(-35 76 112)" fill="#738056" />
-        <ellipse cx="114" cy="136" rx="22" ry="8.5" transform="rotate(-22 114 136)" />
-        <ellipse cx="145" cy="154" rx="18" ry="7" transform="rotate(-12 145 154)" fill="#9AA77C" />
-        <ellipse cx="26" cy="132" rx="19" ry="7.5" transform="rotate(-70 26 132)" fill="#9AA77C" />
-      </g>
+      <g transform={flip ? "translate(220 0) scale(-1 1)" : undefined}>
+        {/* Olive-sage foliage leaves */}
+        <g fill="#869267" fillOpacity="0.88">
+          <ellipse cx="44" cy="96" rx="22" ry="9" transform="rotate(-55 44 96)" />
+          <ellipse cx="76" cy="112" rx="20" ry="8" transform="rotate(-35 76 112)" fill="#738056" />
+          <ellipse cx="114" cy="136" rx="22" ry="8.5" transform="rotate(-22 114 136)" />
+          <ellipse cx="145" cy="154" rx="18" ry="7" transform="rotate(-12 145 154)" fill="#9AA77C" />
+          <ellipse cx="26" cy="132" rx="19" ry="7.5" transform="rotate(-70 26 132)" fill="#9AA77C" />
+        </g>
 
-      {/* Pale Slate-Blue Textured Lily Bloom (foreground matching rose.png) */}
-      <g transform="translate(88 128)">
-        <ellipse cx="0" cy="-28" rx="14" ry="26" fill="#C7D7DF" stroke="#8FA9B8" strokeWidth="1" />
-        <ellipse cx="-24" cy="-10" rx="26" ry="13" transform="rotate(-24 -24 -10)" fill="#BBD0DA" stroke="#8FA9B8" strokeWidth="1" />
-        <ellipse cx="24" cy="-10" rx="26" ry="13" transform="rotate(24 24 -10)" fill="#D2E0E6" stroke="#8FA9B8" strokeWidth="1" />
-        <ellipse cx="-16" cy="18" rx="14" ry="22" transform="rotate(35 -16 18)" fill="#C0D3DD" stroke="#8FA9B8" strokeWidth="1" />
-        <ellipse cx="16" cy="18" rx="14" ry="22" transform="rotate(-35 16 18)" fill="#CEDEE5" stroke="#8FA9B8" strokeWidth="1" />
-        <circle cx="0" cy="0" r="6" fill="#E3EAE1" />
-        <circle cx="-4" cy="-5" r="1.4" fill="#6F8662" />
-        <circle cx="4" cy="-4" r="1.4" fill="#6F8662" />
-        <circle cx="0" cy="5" r="1.4" fill="#6F8662" />
-      </g>
+        {/* Pale Slate-Blue Textured Lily Bloom (foreground matching rose.png) */}
+        <g transform="translate(88 128)">
+          <ellipse cx="0" cy="-28" rx="14" ry="26" fill="#C7D7DF" stroke="#8FA9B8" strokeWidth="1" />
+          <ellipse cx="-24" cy="-10" rx="26" ry="13" transform="rotate(-24 -24 -10)" fill="#BBD0DA" stroke="#8FA9B8" strokeWidth="1" />
+          <ellipse cx="24" cy="-10" rx="26" ry="13" transform="rotate(24 24 -10)" fill="#D2E0E6" stroke="#8FA9B8" strokeWidth="1" />
+          <ellipse cx="-16" cy="18" rx="14" ry="22" transform="rotate(35 -16 18)" fill="#C0D3DD" stroke="#8FA9B8" strokeWidth="1" />
+          <ellipse cx="16" cy="18" rx="14" ry="22" transform="rotate(-35 16 18)" fill="#CEDEE5" stroke="#8FA9B8" strokeWidth="1" />
+          <circle cx="0" cy="0" r="6" fill="#E3EAE1" />
+          <circle cx="-4" cy="-5" r="1.4" fill="#6F8662" />
+          <circle cx="4" cy="-4" r="1.4" fill="#6F8662" />
+          <circle cx="0" cy="5" r="1.4" fill="#6F8662" />
+        </g>
 
-      {/* Cream-White Hydrangeas & Garden Roses */}
-      <g>
-        <circle cx="46" cy="138" r="24" fill="#F9F8F3" stroke="#E0DDD1" />
-        <circle cx="46" cy="138" r="15" fill="#F1EFE6" />
-        <circle cx="46" cy="138" r="7" fill="#E4E0D2" />
+        {/* Cream-White Hydrangeas & Garden Roses */}
+        <g>
+          <circle cx="46" cy="138" r="24" fill="#F9F8F3" stroke="#E0DDD1" />
+          <circle cx="46" cy="138" r="15" fill="#F1EFE6" />
+          <circle cx="46" cy="138" r="7" fill="#E4E0D2" />
 
-        <circle cx="72" cy="96" r="17" fill="#FFFFFF" stroke="#E2DFD5" />
-        <circle cx="72" cy="96" r="9" fill="#EFECE2" />
+          <circle cx="72" cy="96" r="17" fill="#FFFFFF" stroke="#E2DFD5" />
+          <circle cx="72" cy="96" r="9" fill="#EFECE2" />
 
-        <circle cx="24" cy="158" r="15" fill="#FAF9F5" stroke="#E2DFD5" />
-        <circle cx="132" cy="156" r="16" fill="#FFFFFF" stroke="#DFDCD2" />
-        <circle cx="132" cy="156" r="8" fill="#EFECE2" />
+          <circle cx="24" cy="158" r="15" fill="#FAF9F5" stroke="#E2DFD5" />
+          <circle cx="132" cy="156" r="16" fill="#FFFFFF" stroke="#DFDCD2" />
+          <circle cx="132" cy="156" r="8" fill="#EFECE2" />
+        </g>
       </g>
     </svg>
   );
