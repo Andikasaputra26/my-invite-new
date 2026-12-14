@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/favicon.ico",
-        destination: "/vercel.svg",
+        destination: "/icon.svg",
       },
     ];
   },

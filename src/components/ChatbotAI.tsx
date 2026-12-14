@@ -28,15 +28,16 @@ const knowledgeBase = [
 3. Paket Premium — Rp 149.000
 - Semua fitur Standard
 - Amplop digital (rekening bank & e-wallet)
-- 4 tema premium siap pakai & dukungan prioritas`,
+- 5 tema premium siap pakai & dukungan prioritas`,
   },
   {
     keywords: ["tema", "template", "desain", "desainnya"],
-    response: `Tersedia 4 tema kurasi di Katalog (/templates):
-- Ivory Champagne (Luxury Minimalist — Paket Standard)
-- Obsidian Noir (Modern Editorial — Paket Premium)
+    response: `Tersedia 5 tema kurasi di Katalog (/templates):
+- Ivory Champagne (Botanical Valley — Paket Standard)
+- Obsidian Noir (Toile Classic Blue — Paket Premium)
 - Botanical Blush (Romantic Floral — Paket Basic)
-- Royal Heritage Gold (Classic Timeless — Paket Premium)`,
+- Royal Heritage Gold (Classic Timeless — Paket Premium)
+- Regency Chateau (European Garden — Paket Premium)`,
   },
   {
     keywords: ["bayar", "qris", "klikqris", "pembayaran", "checkout"],
@@ -45,7 +46,7 @@ const knowledgeBase = [
   {
     keywords: ["fitur", "feature", "apa saja", "include", "termasuk"],
     response: `Fitur utama Undangan Digital kami:
-- 4 tema kurasi elegan (Ivory Champagne, Obsidian Noir, Botanical Blush, Royal Gold)
+- 5 tema kurasi elegan (Ivory Champagne, Obsidian Noir, Botanical Blush, Royal Gold, & Regency Chateau)
 - Editor mandiri di halaman "Undangan Saya"
 - Generator tautan tamu personal (?to=Nama+Tamu)
 - Musik latar, galeri foto, story timeline, amplop digital, & RSVP tamu
@@ -183,7 +184,7 @@ export default function ChatbotAI() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-4 left-4 z-40 flex items-center gap-2.5 rounded-full bg-[#FF5722] px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#FF5722]/30 transition hover:scale-105 hover:bg-[#E64A19] sm:bottom-5 sm:left-5 sm:px-5 sm:py-3.5"
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full bg-[#FF5722] px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#FF5722]/30 transition hover:scale-105 hover:bg-[#E64A19] sm:bottom-5 sm:right-5 sm:px-5 sm:py-3.5"
         >
           <FaComments className="text-lg" />
           <span className="hidden sm:inline">Tanya AI</span>
@@ -191,7 +192,7 @@ export default function ChatbotAI() {
       )}
 
       {isOpen && (
-        <div className="fixed bottom-3 left-3 z-50 flex h-[min(540px,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[#303841]/15 bg-white shadow-2xl animate-slideUp sm:bottom-5 sm:left-5">
+        <div className="fixed bottom-3 right-3 z-50 flex h-[min(540px,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[#303841]/15 bg-white shadow-2xl animate-slideUp sm:bottom-5 sm:right-5">
           <div className="flex items-center justify-between bg-[#303841] px-5 py-4 text-[#EFE8DD]">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#76ABAE]/25 text-[#76ABAE]">

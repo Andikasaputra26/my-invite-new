@@ -98,7 +98,7 @@ export default function ScrollLeavesOverlay() {
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -114,7 +114,7 @@ export default function ScrollLeavesOverlay() {
     camera.position.set(0, 0, 10);
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
@@ -155,64 +155,22 @@ export default function ScrollLeavesOverlay() {
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const st = ScrollTrigger.create({
-      trigger: document.documentElement,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: true,
-      onUpdate: (self) => {
-        scrollState.target = self.progress;
-      },
-    });
-
-    const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
-      pointer.targetX = THREE.MathUtils.clamp(nx, -1, 1);
-      pointer.targetY = THREE.MathUtils.clamp(ny, -1, 1);
-    };
-
-    const onResize = () => {
-      if (!renderer) return;
-      const w = Math.max(window.innerWidth, 320);
-      const h = Math.max(window.innerHeight, 320);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      ScrollTrigger.refresh();
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-
     let rafId = 0;
-    const clock = new THREE.Clock();
+    let isLoopActive = false;
 
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
+    const renderFrame = (p: number) => {
       if (!renderer) return;
-
-      const t = clock.getElapsedTime();
-      scrollState.current +=
-        (scrollState.target - scrollState.current) * (reduced ? 1 : 0.085);
-
-      pointer.x += (pointer.targetX - pointer.x) * 0.05;
-      pointer.y += (pointer.targetY - pointer.y) * 0.05;
 
       camera.position.x = pointer.x * 0.65;
       camera.position.y = pointer.y * 0.4;
       camera.lookAt(0, 0, -6);
-
-      const p = scrollState.current;
 
       actors.forEach((actor, idx) => {
         const loopT = (p * actor.cycles + actor.phase) % 1;
 
         const z = THREE.MathUtils.lerp(actor.startZ, actor.endZ, loopT);
         const edgeFade = Math.min(1, Math.sin(loopT * Math.PI) * 2.5);
-        const y =
-          (0.55 - loopT * 1.15) * actor.ySpread +
-          (reduced ? 0 : Math.sin(t * 0.6 + idx) * 0.18);
+        const y = (0.55 - loopT * 1.15) * actor.ySpread;
         const sway =
           Math.sin(p * Math.PI * 2 * actor.swayFreq + actor.phase * 12) *
           actor.swayAmp;
@@ -229,9 +187,9 @@ export default function ScrollLeavesOverlay() {
           );
         } else {
           actor.mesh.rotation.set(
-            p * actor.rotSpeedX + Math.sin(t * 0.55 + idx) * 0.35,
-            p * actor.rotSpeedY + Math.cos(t * 0.48 + idx) * 0.45,
-            p * actor.rotSpeedZ + Math.sin(t * 0.4 + idx) * 0.25
+            p * actor.rotSpeedX + actor.phase * 1.4,
+            p * actor.rotSpeedY + actor.phase * 2.1,
+            p * actor.rotSpeedZ
           );
         }
       });
@@ -239,7 +197,75 @@ export default function ScrollLeavesOverlay() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const tick = () => {
+      const scrollDiff = scrollState.target - scrollState.current;
+      const ptrDiffX = pointer.targetX - pointer.x;
+      const ptrDiffY = pointer.targetY - pointer.y;
+
+      scrollState.current += scrollDiff * (reduced ? 1 : 0.12);
+      pointer.x += ptrDiffX * 0.08;
+      pointer.y += ptrDiffY * 0.08;
+
+      renderFrame(scrollState.current);
+
+      const stillMoving =
+        Math.abs(scrollDiff) > 0.0004 ||
+        Math.abs(ptrDiffX) > 0.001 ||
+        Math.abs(ptrDiffY) > 0.001;
+
+      if (stillMoving) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        scrollState.current = scrollState.target;
+        pointer.x = pointer.targetX;
+        pointer.y = pointer.targetY;
+        renderFrame(scrollState.current);
+        isLoopActive = false;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!isLoopActive) {
+        isLoopActive = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const st = ScrollTrigger.create({
+      trigger: document.documentElement,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: (self) => {
+        scrollState.target = self.progress;
+        scheduleTick();
+      },
+    });
+
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+      pointer.targetX = THREE.MathUtils.clamp(nx, -1, 1);
+      pointer.targetY = THREE.MathUtils.clamp(ny, -1, 1);
+      scheduleTick();
+    };
+
+    const onResize = () => {
+      if (!renderer) return;
+      const w = Math.max(window.innerWidth, 320);
+      const h = Math.max(window.innerHeight, 320);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      ScrollTrigger.refresh();
+      scheduleTick();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    // Render initial frame once immediately without burning idle RAF cycles
+    renderFrame(scrollState.current);
 
     return () => {
       cancelAnimationFrame(rafId);

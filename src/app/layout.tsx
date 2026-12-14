@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   description:
     "Buat, kustomisasi, dan bagikan undangan pernikahan digital yang elegan, interaktif, dan responsif dengan mudah.",
   icons: {
-    icon: [{ url: "/vercel.svg", type: "image/svg+xml" }],
-    shortcut: ["/vercel.svg"],
-    apple: [{ url: "/vercel.svg" }],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icon.svg" }],
   },
 };
 
@@ -28,7 +28,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Inria+Serif:ital,wght@0,300;0,400;0,700;1,300;1,400&family=MonteCarlo&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         />
       </head>
       <body

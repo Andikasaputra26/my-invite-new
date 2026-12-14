@@ -1,4 +1,4 @@
-export type ThemeKey = "elegant" | "modern" | "floral" | "classic";
+export type ThemeKey = "elegant" | "modern" | "floral" | "classic" | "garden";
 
 export type PackageTier = "Basic" | "Standard" | "Premium";
 

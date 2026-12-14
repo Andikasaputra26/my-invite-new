@@ -67,6 +67,9 @@ function inferPackageTier(amount: number, keterangan: string): PackageTier {
 
 function inferTemplateName(keterangan: string): string {
   const desc = keterangan.toLowerCase();
+  if (desc.includes("chateau") || desc.includes("regency") || desc.includes("garden")) {
+    return "Regency Chateau";
+  }
   if (desc.includes("noir")) return "Obsidian Noir";
   if (desc.includes("blush") || desc.includes("floral")) return "Botanical Blush";
   if (desc.includes("gold") || desc.includes("classic")) return "Royal Heritage Gold";

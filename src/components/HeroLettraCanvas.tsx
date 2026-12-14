@@ -113,7 +113,7 @@ export default function HeroLettraCanvas({
     camera.position.set(0, 0, 5.6);
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
@@ -128,7 +128,7 @@ export default function HeroLettraCanvas({
     rimLight.position.set(3, -3, 2);
     scene.add(ambientLight, sunLight, skyFill, rimLight);
 
-    const heroLeafGeo = createCurvedLeafGeometry(4.0, 4.15, 28, 30, 0.42);
+    const heroLeafGeo = createCurvedLeafGeometry(4.0, 4.15, 14, 16, 0.42);
     const basePositions = new Float32Array(heroLeafGeo.attributes.position.array);
     const heroTex = createLeafTexture({
       variant: "autumn",
@@ -279,13 +279,13 @@ export default function HeroLettraCanvas({
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let rafId = 0;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       if (!isVisible || !renderer) return;
 
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
       const mode = effectRef.current;
       const scrollP = scrollDepthRef.current.progress;
 

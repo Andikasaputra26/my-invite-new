@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
-import { MUSIC_TRACKS, THEME_STYLES } from "@/lib/constants";
+import { getPackagePermissions, MUSIC_TRACKS, THEME_STYLES } from "@/lib/constants";
 import { buildPublicInvitationPath } from "@/lib/invitationCodec";
 import {
   getCurrentSession,
@@ -29,6 +29,7 @@ import {
   Eye,
   Volume2,
   Send,
+  Lock,
 } from "lucide-react";
 
 type EditorTab = "couple" | "event" | "gallery" | "gift" | "share";
@@ -164,6 +165,8 @@ export default function InvitationEditorPage() {
     );
   }
 
+  const perms = getPackagePermissions(inv.packageTier);
+
   const tabs: { id: EditorTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "couple", label: "Mempelai & Tema", icon: Users },
     { id: "event", label: "Acara & Lokasi", icon: Calendar },
@@ -188,9 +191,14 @@ export default function InvitationEditorPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Kembali ke Undangan Saya</span>
             </Link>
-            <h1 className="mt-1.5 font-editorial text-2xl font-bold text-[#303841] sm:text-3xl">
-              Editor: {inv.groomName} &amp; {inv.brideName}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="mt-1.5 font-editorial text-2xl font-bold text-[#303841] sm:text-3xl">
+                Editor: {inv.groomName} &amp; {inv.brideName}
+              </h1>
+              <span className="mt-1 rounded-full bg-[#76ABAE]/20 px-3 py-1 text-xs font-semibold text-[#303841]">
+                Paket {inv.packageTier}
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -260,26 +268,47 @@ export default function InvitationEditorPage() {
             {tab === "couple" && (
               <div className="space-y-6">
                 <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
-                  <h2 className="text-base font-bold text-[#303841]">
-                    Pilih Tema Tampilan
-                  </h2>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-[#303841]">
+                      Pilih Tema Tampilan
+                    </h2>
+                    {!perms.allowThemeSwitch && (
+                      <Link
+                        href={`/checkout?template=${inv.templateSlug}&package=Premium`}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5722]/10 px-3 py-1 text-xs font-semibold text-[#FF5722] hover:bg-[#FF5722] hover:text-white"
+                      >
+                        <Lock className="h-3 w-3" />
+                        <span>Upgrade ke Premium untuk ganti bebas 5 tema</span>
+                      </Link>
+                    )}
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-5">
                     {(Object.keys(THEME_STYLES) as ThemeKey[]).map((key) => {
                       const meta = THEME_STYLES[key];
+                      const active = inv.themeKey === key;
+                      const locked = !perms.allowThemeSwitch && !active;
                       return (
                         <button
                           key={key}
                           type="button"
-                          onClick={() => persistUpdate({ ...inv, themeKey: key })}
+                          disabled={locked}
+                          onClick={() => {
+                            if (!locked) persistUpdate({ ...inv, themeKey: key });
+                          }}
                           className={`rounded-2xl border-2 p-3.5 text-left transition ${
-                            inv.themeKey === key
+                            active
                               ? "border-[#FF5722] bg-[#EFE8DD]/70"
+                              : locked
+                              ? "cursor-not-allowed border-[#303841]/10 bg-[#303841]/5 opacity-55"
                               : "border-[#303841]/15 hover:border-[#76ABAE]"
                           }`}
                         >
-                          <p className="text-sm font-bold text-[#303841]">
-                            {meta.label}
-                          </p>
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-sm font-bold text-[#303841]">
+                              {meta.label}
+                            </p>
+                            {locked && <Lock className="h-3.5 w-3.5 shrink-0 text-[#303841]/60" />}
+                          </div>
                           <p className="mt-0.5 text-[11px] uppercase text-[#303841]/60">
                             {key}
                           </p>
@@ -560,87 +589,97 @@ export default function InvitationEditorPage() {
 
                 {/* Love Story */}
                 <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-[#303841]">
-                      Timeline Kisah Cinta ({inv.loveStory.length})
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        persistUpdate({
-                          ...inv,
-                          loveStory: [
-                            ...inv.loveStory,
-                            {
-                              date: "2026",
-                              title: "Langkah Baru",
-                              story: "Ceritakan momen berkesan Anda di sini.",
-                            },
-                          ],
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#76ABAE]/20 px-3.5 py-1.5 text-xs font-semibold text-[#303841] hover:bg-[#76ABAE] hover:text-white"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Tambah Cerita</span>
-                    </button>
-                  </div>
+                  {!perms.allowLoveStory ? (
+                    <LockedFeatureNotice
+                      title="Timeline Kisah Cinta (Love Story)"
+                      requiredTier="Standard"
+                      templateSlug={inv.templateSlug}
+                    />
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base font-bold text-[#303841]">
+                          Timeline Kisah Cinta ({inv.loveStory.length})
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            persistUpdate({
+                              ...inv,
+                              loveStory: [
+                                ...inv.loveStory,
+                                {
+                                  date: "2026",
+                                  title: "Langkah Baru",
+                                  story: "Ceritakan momen berkesan Anda di sini.",
+                                },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#76ABAE]/20 px-3.5 py-1.5 text-xs font-semibold text-[#303841] hover:bg-[#76ABAE] hover:text-white"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Tambah Cerita</span>
+                        </button>
+                      </div>
 
-                  <div className="mt-4 space-y-4">
-                    {inv.loveStory.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="space-y-3 rounded-2xl border border-[#303841]/15 p-4"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="grid flex-1 gap-3 sm:grid-cols-2">
-                            <input
-                              type="text"
-                              value={item.date}
+                      <div className="mt-4 space-y-4">
+                        {inv.loveStory.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="space-y-3 rounded-2xl border border-[#303841]/15 p-4"
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="grid flex-1 gap-3 sm:grid-cols-2">
+                                <input
+                                  type="text"
+                                  value={item.date}
+                                  onChange={(e) => {
+                                    const next = [...inv.loveStory];
+                                    next[idx] = { ...next[idx], date: e.target.value };
+                                    persistUpdate({ ...inv, loveStory: next });
+                                  }}
+                                  placeholder="Bulan / Tahun"
+                                  className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                                />
+                                <input
+                                  type="text"
+                                  value={item.title}
+                                  onChange={(e) => {
+                                    const next = [...inv.loveStory];
+                                    next[idx] = { ...next[idx], title: e.target.value };
+                                    persistUpdate({ ...inv, loveStory: next });
+                                  }}
+                                  placeholder="Judul Momen"
+                                  className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = inv.loveStory.filter((_, i) => i !== idx);
+                                  persistUpdate({ ...inv, loveStory: next });
+                                }}
+                                className="rounded-full p-2 text-[#303841]/50 hover:bg-[#FF5722]/10 hover:text-[#FF5722]"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={item.story}
                               onChange={(e) => {
                                 const next = [...inv.loveStory];
-                                next[idx] = { ...next[idx], date: e.target.value };
+                                next[idx] = { ...next[idx], story: e.target.value };
                                 persistUpdate({ ...inv, loveStory: next });
                               }}
-                              placeholder="Bulan / Tahun"
-                              className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
-                            />
-                            <input
-                              type="text"
-                              value={item.title}
-                              onChange={(e) => {
-                                const next = [...inv.loveStory];
-                                next[idx] = { ...next[idx], title: e.target.value };
-                                persistUpdate({ ...inv, loveStory: next });
-                              }}
-                              placeholder="Judul Momen"
-                              className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                              className="w-full rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
                             />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = inv.loveStory.filter((_, i) => i !== idx);
-                              persistUpdate({ ...inv, loveStory: next });
-                            }}
-                            className="rounded-full p-2 text-[#303841]/50 hover:bg-[#FF5722]/10 hover:text-[#FF5722]"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                        <textarea
-                          rows={2}
-                          value={item.story}
-                          onChange={(e) => {
-                            const next = [...inv.loveStory];
-                            next[idx] = { ...next[idx], story: e.target.value };
-                            persistUpdate({ ...inv, loveStory: next });
-                          }}
-                          className="w-full rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
-                        />
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -649,146 +688,166 @@ export default function InvitationEditorPage() {
             {tab === "gift" && (
               <div className="space-y-6">
                 <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-[#303841]">
-                      Rekening Amplop Digital
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        persistUpdate({
-                          ...inv,
-                          giftAccounts: [
-                            ...inv.giftAccounts,
-                            {
-                              bank: "Bank BCA",
-                              accountNumber: "",
-                              accountName: inv.groomFullName,
-                            },
-                          ],
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#76ABAE]/20 px-3.5 py-1.5 text-xs font-semibold text-[#303841] hover:bg-[#76ABAE] hover:text-white"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Tambah Rekening</span>
-                    </button>
-                  </div>
-
-                  <div className="mt-4 space-y-3">
-                    {inv.giftAccounts.map((acc, idx) => (
-                      <div
-                        key={idx}
-                        className="flex flex-col gap-3 rounded-2xl border border-[#303841]/15 p-4 sm:flex-row sm:items-center"
-                      >
-                        <div className="grid flex-1 gap-3 sm:grid-cols-3">
-                          <input
-                            type="text"
-                            value={acc.bank}
-                            onChange={(e) => {
-                              const next = [...inv.giftAccounts];
-                              next[idx] = { ...next[idx], bank: e.target.value };
-                              persistUpdate({ ...inv, giftAccounts: next });
-                            }}
-                            placeholder="Bank / E-Wallet"
-                            className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
-                          />
-                          <input
-                            type="text"
-                            value={acc.accountNumber}
-                            onChange={(e) => {
-                              const next = [...inv.giftAccounts];
-                              next[idx] = {
-                                ...next[idx],
-                                accountNumber: e.target.value,
-                              };
-                              persistUpdate({ ...inv, giftAccounts: next });
-                            }}
-                            placeholder="Nomor Rekening"
-                            className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
-                          />
-                          <input
-                            type="text"
-                            value={acc.accountName}
-                            onChange={(e) => {
-                              const next = [...inv.giftAccounts];
-                              next[idx] = {
-                                ...next[idx],
-                                accountName: e.target.value,
-                              };
-                              persistUpdate({ ...inv, giftAccounts: next });
-                            }}
-                            placeholder="Atas Nama"
-                            className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
-                          />
-                        </div>
+                  {!perms.allowDigitalGift ? (
+                    <LockedFeatureNotice
+                      title="Rekening Amplop Digital"
+                      requiredTier="Premium"
+                      templateSlug={inv.templateSlug}
+                    />
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base font-bold text-[#303841]">
+                          Rekening Amplop Digital
+                        </h3>
                         <button
                           type="button"
-                          onClick={() => {
-                            const next = inv.giftAccounts.filter((_, i) => i !== idx);
-                            persistUpdate({ ...inv, giftAccounts: next });
-                          }}
-                          className="self-end rounded-full p-2 text-[#303841]/50 hover:bg-[#FF5722]/10 hover:text-[#FF5722] sm:self-center"
+                          onClick={() =>
+                            persistUpdate({
+                              ...inv,
+                              giftAccounts: [
+                                ...inv.giftAccounts,
+                                {
+                                  bank: "Bank BCA",
+                                  accountNumber: "",
+                                  accountName: inv.groomFullName,
+                                },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#76ABAE]/20 px-3.5 py-1.5 text-xs font-semibold text-[#303841] hover:bg-[#76ABAE] hover:text-white"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Tambah Rekening</span>
                         </button>
                       </div>
-                    ))}
-                  </div>
+
+                      <div className="mt-4 space-y-3">
+                        {inv.giftAccounts.map((acc, idx) => (
+                          <div
+                            key={idx}
+                            className="flex flex-col gap-3 rounded-2xl border border-[#303841]/15 p-4 sm:flex-row sm:items-center"
+                          >
+                            <div className="grid flex-1 gap-3 sm:grid-cols-3">
+                              <input
+                                type="text"
+                                value={acc.bank}
+                                onChange={(e) => {
+                                  const next = [...inv.giftAccounts];
+                                  next[idx] = { ...next[idx], bank: e.target.value };
+                                  persistUpdate({ ...inv, giftAccounts: next });
+                                }}
+                                placeholder="Bank / E-Wallet"
+                                className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                              />
+                              <input
+                                type="text"
+                                value={acc.accountNumber}
+                                onChange={(e) => {
+                                  const next = [...inv.giftAccounts];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    accountNumber: e.target.value,
+                                  };
+                                  persistUpdate({ ...inv, giftAccounts: next });
+                                }}
+                                placeholder="Nomor Rekening"
+                                className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                              />
+                              <input
+                                type="text"
+                                value={acc.accountName}
+                                onChange={(e) => {
+                                  const next = [...inv.giftAccounts];
+                                  next[idx] = {
+                                    ...next[idx],
+                                    accountName: e.target.value,
+                                  };
+                                  persistUpdate({ ...inv, giftAccounts: next });
+                                }}
+                                placeholder="Atas Nama"
+                                className="rounded-xl border border-[#303841]/25 px-3 py-2 text-xs text-[#303841]"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = inv.giftAccounts.filter((_, i) => i !== idx);
+                                persistUpdate({ ...inv, giftAccounts: next });
+                              }}
+                              className="self-end rounded-full p-2 text-[#303841]/50 hover:bg-[#FF5722]/10 hover:text-[#FF5722] sm:self-center"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* Music Selector */}
                 <div className="rounded-3xl border border-[#303841]/10 bg-white p-6 shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-base font-bold text-[#303841]">
-                      Musik Latar Undangan
-                    </h3>
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#303841]/80">
-                      <input
-                        type="checkbox"
-                        checked={inv.musicAutoplay}
-                        onChange={(e) =>
-                          persistUpdate({ ...inv, musicAutoplay: e.target.checked })
-                        }
-                        className="accent-[#FF5722]"
-                      />
-                      <span>Putar otomatis saat tombol Buka Undangan diklik</span>
-                    </label>
-                  </div>
-
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {MUSIC_TRACKS.map((track) => (
-                      <div
-                        key={track.id}
-                        className={`flex items-center justify-between rounded-2xl border-2 p-4 transition ${
-                          inv.musicTrack === track.id
-                            ? "border-[#FF5722] bg-[#EFE8DD]/70"
-                            : "border-[#303841]/15"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            persistUpdate({ ...inv, musicTrack: track.id })
-                          }
-                          className="flex-1 text-left"
-                        >
-                          <p className="text-sm font-bold text-[#303841]">
-                            {track.label}
-                          </p>
-                          <p className="text-xs text-[#303841]/60">{track.mood}</p>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleTestTrack(track.src, track.id)}
-                          className="rounded-full border border-[#303841]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#303841] hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
-                        >
-                          <Volume2 className="mr-1 inline h-3.5 w-3.5 text-[#76ABAE]" />
-                          {testingTrack === track.id ? "Stop" : "Dengar"}
-                        </button>
+                  {!perms.allowMusic ? (
+                    <LockedFeatureNotice
+                      title="Musik Latar Undangan"
+                      requiredTier="Standard"
+                      templateSlug={inv.templateSlug}
+                    />
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="text-base font-bold text-[#303841]">
+                          Musik Latar Undangan
+                        </h3>
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#303841]/80">
+                          <input
+                            type="checkbox"
+                            checked={inv.musicAutoplay}
+                            onChange={(e) =>
+                              persistUpdate({ ...inv, musicAutoplay: e.target.checked })
+                            }
+                            className="accent-[#FF5722]"
+                          />
+                          <span>Putar otomatis saat tombol Buka Undangan diklik</span>
+                        </label>
                       </div>
-                    ))}
-                  </div>
+
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {MUSIC_TRACKS.map((track) => (
+                          <div
+                            key={track.id}
+                            className={`flex items-center justify-between rounded-2xl border-2 p-4 transition ${
+                              inv.musicTrack === track.id
+                                ? "border-[#FF5722] bg-[#EFE8DD]/70"
+                                : "border-[#303841]/15"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                persistUpdate({ ...inv, musicTrack: track.id })
+                              }
+                              className="flex-1 text-left"
+                            >
+                              <p className="text-sm font-bold text-[#303841]">
+                                {track.label}
+                              </p>
+                              <p className="text-xs text-[#303841]/60">{track.mood}</p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleTestTrack(track.src, track.id)}
+                              className="rounded-full border border-[#303841]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#303841] hover:border-[#76ABAE] hover:bg-[#76ABAE]/15"
+                            >
+                              <Volume2 className="mr-1 inline h-3.5 w-3.5 text-[#76ABAE]" />
+                              {testingTrack === track.id ? "Stop" : "Dengar"}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -980,6 +1039,37 @@ export default function InvitationEditorPage() {
           )}
         </div>
       </main>
+    </div>
+  );
+}
+
+function LockedFeatureNotice({
+  title,
+  requiredTier,
+  templateSlug,
+}: {
+  title: string;
+  requiredTier: "Standard" | "Premium";
+  templateSlug: string;
+}) {
+  return (
+    <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div>
+        <div className="flex items-center gap-2">
+          <Lock className="h-4 w-4 text-[#FF5722]" />
+          <h3 className="text-base font-bold text-[#303841]">{title}</h3>
+        </div>
+        <p className="mt-1 text-xs text-[#303841]/70">
+          Fitur ini terkunci untuk paket Anda dan tersedia mulai{" "}
+          <strong>Paket {requiredTier}</strong>.
+        </p>
+      </div>
+      <Link
+        href={`/checkout?template=${templateSlug}&package=${requiredTier}`}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FF5722] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#E64A19]"
+      >
+        <span>Upgrade ke {requiredTier}</span>
+      </Link>
     </div>
   );
 }

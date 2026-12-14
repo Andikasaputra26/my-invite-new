@@ -106,8 +106,9 @@ export default function HeroSection() {
       className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#303841] px-4 pb-16 pt-24 text-[#EFE8DD] sm:px-6 sm:pt-28 lg:px-8"
     >
       <video
-        className="hero-bg-media absolute inset-0 h-full w-full object-cover opacity-30"
+        className="hero-bg-media absolute inset-0 h-full w-full object-cover opacity-25"
         src="/marry.mp4"
+        preload="metadata"
         autoPlay
         muted
         loop
@@ -129,7 +130,7 @@ export default function HeroSection() {
 
       <div className="hero-inner relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="text-center lg:col-span-6 lg:text-left">
-          <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#76ABAE]/40 bg-[#76ABAE]/15 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EFE8DD] backdrop-blur-md">
+          <div className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-[#76ABAE]/40 bg-[#303841]/90 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EFE8DD]">
             <span className="h-2 w-2 rounded-full bg-[#FF5722]" />
             <span>Interactive 3D Type · Undangan Digital</span>
           </div>
@@ -156,16 +157,16 @@ export default function HeroSection() {
 
             <Link
               href="/my-invitations"
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#76ABAE]/60 bg-[#303841]/70 px-6 py-3.5 text-sm font-semibold text-[#EFE8DD] backdrop-blur-md transition-all hover:bg-[#76ABAE]/20 sm:w-auto sm:px-7 sm:py-4 sm:text-base"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#76ABAE]/60 bg-[#303841]/90 px-6 py-3.5 text-sm font-semibold text-[#EFE8DD] transition-all hover:bg-[#76ABAE]/20 sm:w-auto sm:px-7 sm:py-4 sm:text-base"
             >
               <PlayCircle className="h-5 w-5 text-[#76ABAE]" />
               <span>Buka Undangan Saya</span>
             </Link>
           </div>
 
-          <div className="hero-stagger mx-auto mt-9 grid max-w-xl grid-cols-3 divide-x divide-[#EFE8DD]/15 rounded-2xl border border-[#76ABAE]/30 bg-[#303841]/75 p-4 text-center backdrop-blur-md lg:mx-0">
+          <div className="hero-stagger mx-auto mt-9 grid max-w-xl grid-cols-3 divide-x divide-[#EFE8DD]/15 rounded-2xl border border-[#76ABAE]/30 bg-[#303841]/90 p-4 text-center lg:mx-0">
             <div className="px-2">
-              <p className="text-base font-bold text-[#EFE8DD] sm:text-xl">4 Tema</p>
+              <p className="text-base font-bold text-[#EFE8DD] sm:text-xl">5 Tema</p>
               <p className="text-[11px] text-[#76ABAE] sm:text-xs">Kurasi Eksklusif</p>
             </div>
             <div className="px-2">
@@ -195,7 +196,7 @@ export default function HeroSection() {
               fontStyle={fontStyle}
             />
 
-            <div className="mt-2 space-y-3 rounded-2xl border border-[#76ABAE]/30 bg-[#242B33]/85 p-4 shadow-xl shadow-black/30 backdrop-blur-md">
+            <div className="mt-2 space-y-3 rounded-2xl border border-[#76ABAE]/30 bg-[#242B33]/95 p-4 shadow-xl shadow-black/30">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <label
                   htmlFor="hero-couple-input"

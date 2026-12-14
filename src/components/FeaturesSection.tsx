@@ -26,8 +26,8 @@ const features = [
   },
   {
     icon: Palette,
-    title: "4 Tema Kurasi Eksklusif",
-    desc: "Pilih tampilan Ivory Champagne, Obsidian Noir, Botanical Blush, atau Royal Gold.",
+    title: "5 Tema Kurasi Eksklusif",
+    desc: "Pilih tampilan Ivory Champagne, Obsidian Noir, Botanical Blush, Royal Gold, atau Regency Chateau.",
   },
   {
     icon: User,

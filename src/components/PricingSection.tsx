@@ -24,7 +24,7 @@ export default function PricingSection() {
           ease: "power3.out",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 82%",
+            start: "top 92%",
             once: true,
           },
         }

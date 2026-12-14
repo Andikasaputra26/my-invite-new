@@ -49,7 +49,7 @@ export const PACKAGES: PackagePlan[] = [
       "Semua fitur paket Standard",
       "Amplop digital (rekening bank & e-wallet)",
       "Kutipan ayat / doa & galeri foto lebih leluasa",
-      "4 pilihan tema premium siap ganti instan",
+      "5 pilihan tema premium siap ganti instan",
       "Dukungan konsultasi prioritas WhatsApp",
     ],
   },
@@ -61,18 +61,18 @@ export const TEMPLATES: TemplateItem[] = [
     slug: "elegant-ivory",
     name: "Ivory Champagne",
     themeKey: "elegant",
-    category: "Luxury Minimalist",
+    category: "Botanical Valley",
     description:
-      "Nuansa ivory champagne dengan aksen rose gold yang lembut, tipografi editorial kaligrafi, dan kartu profil elegan.",
+      "Nuansa sage & mint lembut bergaya cat air lembah, bingkai scalloped crest, potret split-screen 61/39, serta palet dress code pastel.",
     previewImage:
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
     packageTier: "Standard",
     badge: "Terlaris",
     features: [
-      "Hero editorial & cover nama tamu",
-      "Hitung mundur real-time",
-      "Story timeline & galeri masonry",
-      "Amplop digital & musik latar",
+      "Cover pemandangan lembah & gerbang tombol pill",
+      "Potret split-screen sticky (desktop) & scalloped frame",
+      "Galeri karusel 2-baris, jadwal + 20 warna dress code",
+      "RSVP, Wedding Wishes card, & E-Angpao tab",
     ],
   },
   {
@@ -80,18 +80,18 @@ export const TEMPLATES: TemplateItem[] = [
     slug: "modern-noir",
     name: "Obsidian Noir",
     themeKey: "modern",
-    category: "Modern Editorial",
+    category: "Toile Classic Blue",
     description:
-      "Estetika monokrom kontemporer dengan kontras tajam, tipografi bersih, dan layout grid berkarakter majalah.",
+      "Nuansa slate ice blue bergaya toile-de-jouy dengan tirai klasik, kaligrafi MonteCarlo, galeri strip, dress code pastel, RSVP, E-Angpao, & Live Streaming.",
     previewImage:
-      "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
+      "https://media.viding.co/dmlkaW5nIGNvIGltYWdlIHByb3h5IGJ5IGZseS5pbw/rs:auto:720:0:1/g:no/aHR0cHM6Ly9wZXRyYS52aWRpbmcuY28vdGVtcGxhdGVzL1RoZW1lXzE1OV9QcmV2aWV3LmpwZWc.webp",
     packageTier: "Premium",
     badge: "Eksklusif",
     features: [
-      "Tampilan dark editorial berkelas",
-      "Animasi transisi halus",
-      "Peta lokasi interaktif",
-      "Amplop digital multi rekening",
+      "Cover latar hutan toile & tirai klasik",
+      "Bingkai oval tirai dengan buket mawar & lili",
+      "Countdown oval, galeri strip, & 20 warna dress code",
+      "RSVP, Wedding Wishes, E-Angpao, & Live Streaming",
     ],
   },
   {
@@ -130,6 +130,25 @@ export const TEMPLATES: TemplateItem[] = [
       "Kutipan ayat & kisah cinta",
       "Musik latar & galeri foto",
       "Gift cashless sekali salin",
+    ],
+  },
+  {
+    id: "tpl-regency-chateau",
+    slug: "regency-chateau",
+    name: "Regency Chateau",
+    themeKey: "garden",
+    category: "European Garden",
+    description:
+      "Nuansa ivory chateau bergaya Regency dengan amplop wax seal emas, renda botani, arsitektur klasik, serta tata letak split-screen romantis.",
+    previewImage:
+      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80",
+    packageTier: "Premium",
+    badge: "Terbaru",
+    features: [
+      "Cover amplop lipat & segel lilin emas",
+      "Split-screen potret sticky (desktop)",
+      "Ilustrasi gereja/taman, dress code, & galeri 2×2",
+      "Kartu RSVP & Wishes bergaya batu alabaster",
     ],
   },
 ];
@@ -189,63 +208,78 @@ export const THEME_STYLES: Record<
 > = {
   elegant: {
     label: "Ivory Champagne",
-    pageBg: "bg-[#faf7f2] text-[#2c2520]",
-    surfaceBg: "bg-[#f3ece2]",
-    cardBg: "bg-white/95 border-[#e6dccf]",
-    textPrimary: "text-[#2c2520]",
-    textMuted: "text-[#6b5e54]",
-    accentText: "text-[#9c6b4e]",
-    accentBg: "bg-[#9c6b4e]",
+    pageBg: "bg-[#E5F6F3] text-[#1E1F1E]",
+    surfaceBg: "bg-[#9CB29E]",
+    cardBg: "bg-[#E5F6F3] border-[#9CB29E]/40",
+    textPrimary: "text-[#1E1F1E]",
+    textMuted: "text-[#4B5B40]",
+    accentText: "text-[#4B5B40]",
+    accentBg: "bg-[#4B5B40]",
     accentButton:
-      "bg-gradient-to-r from-[#9c6b4e] to-[#b8866b] text-white hover:opacity-95",
-    borderClass: "border-[#e6dccf]",
-    badgeClass: "bg-[#f4e8dd] text-[#845338] border-[#e2cbb7]",
-    heroOverlay: "from-[#1e1713]/75 via-[#2c211b]/45 to-[#1e1713]/80",
+      "bg-[#4B5B40] text-white hover:bg-[#3B4932]",
+    borderClass: "border-[#9CB29E]",
+    badgeClass: "bg-[#E5F6F3] text-[#4B5B40] border-[#9CB29E]",
+    heroOverlay: "from-[#1E261E]/75 via-[#4B5B40]/35 to-[#1E261E]/80",
   },
   modern: {
     label: "Obsidian Noir",
-    pageBg: "bg-[#0d0e12] text-zinc-100",
-    surfaceBg: "bg-[#15171e]",
-    cardBg: "bg-[#1a1d26]/95 border-zinc-800",
-    textPrimary: "text-zinc-100",
-    textMuted: "text-zinc-400",
-    accentText: "text-amber-300",
-    accentBg: "bg-amber-400",
+    pageBg: "bg-[#DAE3E9] text-[#1E1F1E]",
+    surfaceBg: "bg-white",
+    cardBg: "bg-white border-[#548396]/25",
+    textPrimary: "text-[#1E1F1E]",
+    textMuted: "text-[#548396]",
+    accentText: "text-[#548396]",
+    accentBg: "bg-[#548396]",
     accentButton:
-      "bg-gradient-to-r from-amber-300 to-yellow-500 text-zinc-950 hover:opacity-95",
-    borderClass: "border-zinc-800",
-    badgeClass: "bg-zinc-800 text-amber-300 border-zinc-700",
-    heroOverlay: "from-black/85 via-zinc-950/60 to-black/85",
+      "bg-[#548396] text-white hover:bg-[#436C7D]",
+    borderClass: "border-[#548396]/30",
+    badgeClass: "bg-[#DAE3E9] text-[#548396] border-[#548396]/30",
+    heroOverlay: "from-[#1E2B33]/75 via-[#548396]/35 to-[#1E2B33]/80",
   },
   floral: {
     label: "Botanical Blush",
-    pageBg: "bg-[#fff8f9] text-[#3a252c]",
-    surfaceBg: "bg-[#fdf0f3]",
-    cardBg: "bg-white/95 border-rose-200/80",
-    textPrimary: "text-[#3a252c]",
-    textMuted: "text-[#7a5762]",
-    accentText: "text-rose-600",
-    accentBg: "bg-rose-500",
+    pageBg: "bg-[#F7F9F6] text-[#2C3630]",
+    surfaceBg: "bg-[#EFF3EE]",
+    cardBg: "bg-white border-[#DFDFDB]",
+    textPrimary: "text-[#2C3630]",
+    textMuted: "text-[#637067]",
+    accentText: "text-[#627C6D]",
+    accentBg: "bg-[#627C6D]",
     accentButton:
-      "bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:opacity-95",
-    borderClass: "border-rose-200",
-    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-    heroOverlay: "from-[#2d161f]/75 via-[#43202c]/40 to-[#2d161f]/80",
+      "bg-[#627C6D] text-white hover:bg-[#536B5D]",
+    borderClass: "border-[#DCE3DB]",
+    badgeClass: "bg-[#EAF0EA] text-[#536B5D] border-[#D3DFD3]",
+    heroOverlay: "from-[#1F2722]/75 via-[#2C3630]/40 to-[#1F2722]/80",
   },
   classic: {
     label: "Royal Heritage Gold",
-    pageBg: "bg-[#15120d] text-[#f5ecd9]",
-    surfaceBg: "bg-[#1f1a12]",
-    cardBg: "bg-[#262016]/95 border-[#5a4728]",
-    textPrimary: "text-[#f5ecd9]",
-    textMuted: "text-[#c7b799]",
-    accentText: "text-[#e4be6d]",
-    accentBg: "bg-[#d4a84f]",
+    pageBg: "bg-[#1B1714] text-[#F5EFE6]",
+    surfaceBg: "bg-[#231E1A]",
+    cardBg: "bg-[#26201B] border-[#D5B883]/20",
+    textPrimary: "text-[#F5EFE6]",
+    textMuted: "text-[#B8A99A]",
+    accentText: "text-[#D5B883]",
+    accentBg: "bg-[#D5B883]",
     accentButton:
-      "bg-gradient-to-r from-[#c89b3c] to-[#e4be6d] text-[#1c1509] hover:opacity-95",
-    borderClass: "border-[#5a4728]",
-    badgeClass: "bg-[#312819] text-[#e4be6d] border-[#6b542f]",
-    heroOverlay: "from-[#120d06]/85 via-[#21180b]/55 to-[#120d06]/85",
+      "bg-[#D5B883] text-[#1B1714] hover:bg-[#E1C999]",
+    borderClass: "border-[#D5B883]/25",
+    badgeClass: "bg-[#2D261F] text-[#D5B883] border-[#D5B883]/30",
+    heroOverlay: "from-[#14110E]/85 via-[#1B1714]/55 to-[#14110E]/90",
+  },
+  garden: {
+    label: "Regency Chateau",
+    pageBg: "bg-[#F6F5F0] text-[#3C5548]",
+    surfaceBg: "bg-[#DFDFDD]/85",
+    cardBg: "bg-[#DFDFDD]/85 border-[#3C5548]/25",
+    textPrimary: "text-[#3C5548]",
+    textMuted: "text-[#587264]",
+    accentText: "text-[#3C5548]",
+    accentBg: "bg-[#3C5548]",
+    accentButton:
+      "bg-[#3C5548] text-white hover:bg-[#2F4439]",
+    borderClass: "border-[#3C5548]/25",
+    badgeClass: "bg-[#DFDFDD] text-[#3C5548] border-[#3C5548]/25",
+    heroOverlay: "from-[#2E4237]/75 via-[#3C5548]/35 to-[#2E4237]/80",
   },
 };
 
@@ -362,6 +396,44 @@ export function createDefaultInvitationConfig(
     updatedAt: now,
     ...overrides,
   };
+}
+
+export interface PackagePermissions {
+  allowThemeSwitch: boolean;
+  allowLoveStory: boolean;
+  allowMusic: boolean;
+  allowDigitalGift: boolean;
+  allowGuestListManager: boolean;
+}
+
+export function getPackagePermissions(tier?: PackageTier): PackagePermissions {
+  switch (tier) {
+    case "Premium":
+      return {
+        allowThemeSwitch: true,
+        allowLoveStory: true,
+        allowMusic: true,
+        allowDigitalGift: true,
+        allowGuestListManager: true,
+      };
+    case "Standard":
+      return {
+        allowThemeSwitch: false,
+        allowLoveStory: true,
+        allowMusic: true,
+        allowDigitalGift: false,
+        allowGuestListManager: true,
+      };
+    case "Basic":
+    default:
+      return {
+        allowThemeSwitch: false,
+        allowLoveStory: false,
+        allowMusic: false,
+        allowDigitalGift: false,
+        allowGuestListManager: false,
+      };
+  }
 }
 
 export function formatRupiah(amount: number): string {

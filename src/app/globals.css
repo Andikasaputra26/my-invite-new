@@ -74,3 +74,180 @@ body {
 .animate-slideUp {
   animation: slideUp 0.35s ease-out both;
 }
+
+@keyframes curtainSwayLeft {
+  0%,
+  100% {
+    transform: translateX(0) skewX(0deg) scaleX(1);
+  }
+  50% {
+    transform: translateX(6px) skewX(-1.4deg) scaleX(1.03);
+  }
+}
+
+@keyframes curtainSwayRight {
+  0%,
+  100% {
+    transform: translateX(0) skewX(0deg) scaleX(1);
+  }
+  50% {
+    transform: translateX(-6px) skewX(1.4deg) scaleX(1.03);
+  }
+}
+
+@keyframes valenceFloatLeft {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(1.6deg) translateY(5px);
+  }
+}
+
+@keyframes valenceFloatRight {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-1.6deg) translateY(5px);
+  }
+}
+
+@keyframes toileBgDrift {
+  0%,
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-10px, -6px, 0);
+  }
+}
+
+@keyframes botanicalSway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2.2deg) translateY(-4px);
+  }
+}
+
+@keyframes lambai {
+  0% {
+    transform: rotate(-3.2deg);
+  }
+  100% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes lambai2 {
+  0% {
+    transform: rotate(3.3deg) scale(1);
+  }
+  100% {
+    transform: rotate(-3.3deg) scale(1.02);
+  }
+}
+
+@keyframes heroZoomOut {
+  0% {
+    opacity: 0;
+    transform: scale(1.08) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes heroCurtainEnterLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-38px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroCurtainEnterRight {
+  0% {
+    opacity: 0;
+    transform: translateX(38px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes coverRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-curtain-left {
+  transform-origin: top left;
+  animation: curtainSwayLeft 6.5s ease-in-out infinite;
+}
+
+.animate-curtain-right {
+  transform-origin: top right;
+  animation: curtainSwayRight 6.5s ease-in-out infinite;
+}
+
+.animate-valence-left {
+  transform-origin: top left;
+  animation: valenceFloatLeft 5.8s ease-in-out infinite;
+}
+
+.animate-valence-right {
+  transform-origin: top right;
+  animation: valenceFloatRight 5.8s ease-in-out infinite;
+}
+
+.animate-toile-drift {
+  animation: toileBgDrift 14s ease-in-out infinite;
+}
+
+.animate-botanical-sway {
+  transform-origin: bottom center;
+  animation: botanicalSway 5.5s ease-in-out infinite;
+}
+
+.animate-lambai {
+  transform-origin: 20% 90%;
+  animation: lambai 4s ease-in-out infinite alternate;
+}
+
+.animate-lambai-counter {
+  transform-origin: 80% 90%;
+  animation: lambai2 4s ease-in-out infinite alternate;
+}
+
+.animate-hero-zoom-out {
+  animation: heroZoomOut 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-curtain-left {
+  animation: heroCurtainEnterLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-curtain-right {
+  animation: heroCurtainEnterRight 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cover-reveal {
+  animation: coverRevealUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
