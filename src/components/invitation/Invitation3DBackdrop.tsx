@@ -32,7 +32,7 @@ const THEME_ACCENTS: Record<
 > = {
   modern: { particleHex: 0x548396, petalVariant: "teal", ringHex: 0xdae3e9 },
   elegant: { particleHex: 0x8c6d5a, petalVariant: "gold", ringHex: 0xc8b29b },
-  floral: { particleHex: 0x769382, petalVariant: "teal", ringHex: 0xc48b92 },
+  floral: { particleHex: 0x550b18, petalVariant: "crimson", ringHex: 0xab7222 },
   classic: { particleHex: 0xd5b883, petalVariant: "gold", ringHex: 0xd5b883 },
   garden: { particleHex: 0x3c5548, petalVariant: "teal", ringHex: 0xc8b273 },
 };
@@ -47,8 +47,14 @@ export default function Invitation3DBackdrop({
     const container = mountRef.current;
     if (!container) return;
 
-    // Skip floating 3D backdrop in curated watercolor/toile templates (`garden`, `elegant`, & `modern`)
-    if (themeKey === "garden" || themeKey === "elegant" || themeKey === "modern") return;
+    // Skip floating 3D backdrop in curated architectural/toile/wayang templates
+    if (
+      themeKey === "garden" ||
+      themeKey === "elegant" ||
+      themeKey === "modern" ||
+      themeKey === "floral"
+    )
+      return;
 
     gsap.registerPlugin(ScrollTrigger);
 

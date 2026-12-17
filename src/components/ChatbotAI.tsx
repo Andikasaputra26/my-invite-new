@@ -35,7 +35,7 @@ const knowledgeBase = [
     response: `Tersedia 5 tema kurasi di Katalog (/templates):
 - Ivory Champagne (Botanical Valley — Paket Standard)
 - Obsidian Noir (Toile Classic Blue — Paket Premium)
-- Botanical Blush (Romantic Floral — Paket Basic)
+- Botanical Blush (Java Maroon 3D — Paket Basic)
 - Royal Heritage Gold (Classic Timeless — Paket Premium)
 - Regency Chateau (European Garden — Paket Premium)`,
   },
